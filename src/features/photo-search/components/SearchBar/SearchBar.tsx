@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react'
+import { useRef } from 'react'
 import styles from './SearchBar.module.css'
 
 interface SearchBarProps {
@@ -11,8 +12,15 @@ interface SearchBarProps {
 // controlled input — debouncing is usePhotoSearch's job, not this
 // component's, which keeps SearchBar trivial to test in isolation.
 export function SearchBar({ value, onChange }: SearchBarProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
+
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.target.value)
+  }
+
+  function handleClear() {
+    onChange('')
+    inputRef.current?.focus()
   }
 
   return (
@@ -35,6 +43,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         />
       </svg>
       <input
+        ref={inputRef}
         type="search"
         className={styles.input}
         value={value}
@@ -42,6 +51,22 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         placeholder="Search for images"
         aria-label="Search for images"
       />
+      {/* Our own clear button, replacing the browser's inconsistent native
+          one (see SearchBar.module.css) — only shown once there's something
+          to clear. */}
+      {value.length > 0 && (
+        <button
+          type="button"
+          className={styles.clear}
+          onClick={handleClear}
+          aria-label="Clear search"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
     </div>
   )
 }

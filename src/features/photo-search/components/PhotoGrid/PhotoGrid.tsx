@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Masonry, useInfiniteLoader } from 'masonic'
 import type { UnsplashPhoto } from '../../api/types'
 import { PhotoCard } from '../PhotoCard/PhotoCard'
@@ -7,6 +7,7 @@ interface PhotoGridProps {
   photos: UnsplashPhoto[]
   hasNextPage: boolean
   fetchNextPage: () => Promise<unknown>
+  hasInteracted: boolean
 }
 
 // columnWidth/columnGutter approximate the breakpoints in wireframe-spec.md
@@ -16,7 +17,7 @@ interface PhotoGridProps {
 const COLUMN_WIDTH = 240
 const COLUMN_GUTTER = 16 // matches the --space-3 design token
 
-export function PhotoGrid({ photos, hasNextPage, fetchNextPage }: PhotoGridProps) {
+export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted }: PhotoGridProps) {
   // A ref, not the hook's `isFetchingNextPage` state — that state only
   // updates on the *next* render, so two onRender calls firing in the same
   // tick (which happens in practice, e.g. under React StrictMode's double
@@ -42,22 +43,29 @@ export function PhotoGrid({ photos, hasNextPage, fetchNextPage }: PhotoGridProps
     { threshold: 6 },
   )
 
+  // masonic's `render` prop must be a stable component — PhotoCard needs
+  // `hasInteracted`, which isn't part of masonic's own {data, width} render
+  // shape, so it's threaded in via closure. Memoized on [hasInteracted] only:
+  // that's false for the whole session until the visitor's first click, then
+  // flips to true exactly once — a brand new component identity on every
+  // PhotoGrid render would otherwise force masonic to remount every visible
+  // card each time.
+  const renderCard = useMemo(() => {
+    function PhotoCardRenderer({ data, width }: { data: UnsplashPhoto; width: number }) {
+      return <PhotoCard photo={data} width={width} hasInteracted={hasInteracted} />
+    }
+    return PhotoCardRenderer
+  }, [hasInteracted])
+
   return (
     <Masonry
       items={photos}
       onRender={maybeLoadMore}
-      render={PhotoCardRenderer}
+      render={renderCard}
       columnWidth={COLUMN_WIDTH}
       columnGutter={COLUMN_GUTTER}
       itemKey={(photo) => photo.id}
       overscanBy={2}
     />
   )
-}
-
-// Adapts masonic's render-prop shape ({ data, width }) to PhotoCard's own
-// props ({ photo, width }) — keeps PhotoCard itself free of any masonic-
-// specific naming.
-function PhotoCardRenderer({ data, width }: { data: UnsplashPhoto; width: number }) {
-  return <PhotoCard photo={data} width={width} />
 }

@@ -84,36 +84,48 @@
   color: var(--color-text);
 }
 
-/* Follows the cursor via --x/--y, set directly on the element style from
-   a mousemove handler (see PhotoCard.tsx) — deliberately not React state,
-   so moving the mouse doesn't trigger a re-render on every pixel. */
+/* Positioned via --x/--y, set directly on the element style from a
+   mousemove handler (see PhotoCard.tsx) — deliberately not React state, so
+   moving the mouse doesn't trigger a re-render on every pixel. Mounted only
+   after a 4s hover dwell (PhotoCard.tsx), not on plain :hover — a small
+   rounded tag, not a sharp-cornered content element (style-tokens.md:
+   content is sharp, UI chrome is rounded, and a tooltip is chrome). */
 .caption {
   position: absolute;
   z-index: 2; /* above .link's image */
   left: var(--x, 0px);
   top: var(--y, 0px);
   transform: translate(-50%, -140%);
-  max-width: calc(100% - var(--space-4));
+  /* Wraps instead of truncating — the full caption is the point, not a
+     clipped "..." preview. */
+  width: max-content;
+  max-width: min(220px, calc(100% - var(--space-4)));
   padding: var(--space-1) var(--space-2);
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-  transition: opacity 150ms ease;
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
+  border-radius: 8px;
   pointer-events: none;
+  animation: captionIn 150ms ease;
 }
 
-.card:hover .caption {
-  opacity: 1;
+@keyframes captionIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .overlay,
-  .download,
-  .caption {
+  .download {
     transition: none;
+  }
+
+  .caption {
+    animation: none;
   }
 }

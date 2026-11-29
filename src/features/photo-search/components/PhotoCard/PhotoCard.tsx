@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { UnsplashPhoto } from '../../api/types'
@@ -8,17 +8,35 @@ import styles from './PhotoCard.module.css'
 interface PhotoCardProps {
   photo: UnsplashPhoto
   width: number
+  hasInteracted: boolean
 }
 
-// The hover-state bundle from inspiration.md: a shadowed overlay, a download
-// button, a caption that follows the cursor, and the cursor itself becoming
-// "zoom-in" — all driven by plain CSS :hover plus one mousemove handler for
-// the caption's position.
-export function PhotoCard({ photo, width }: PhotoCardProps) {
+// How long the cursor has to rest on a card before the caption appears —
+// deliberately not instant, so it reads as "you're inspecting this photo",
+// not a flash of text on every pass of the mouse.
+const CAPTION_DWELL_MS = 2500
+
+// The hover-state bundle from inspiration.md: cursor becomes "zoom-in"
+// immediately (plain CSS), the shadowed overlay and download button fade in
+// immediately (plain CSS) — but the caption itself only appears after a
+// dwell delay, and only once the visitor has actually clicked somewhere on
+// the page at least once (hasInteracted), so it never surprises someone
+// whose cursor is merely resting over the page before they've engaged with it.
+export function PhotoCard({ photo, width, hasInteracted }: PhotoCardProps) {
   const location = useLocation()
   const cardRef = useRef<HTMLDivElement>(null)
+  const dwellTimerRef = useRef<number | null>(null)
+  const [showCaption, setShowCaption] = useState(false)
   const caption = photo.alt_description ?? photo.description ?? 'Untitled photo'
   const height = Math.round((width * photo.height) / photo.width)
+
+  // Clears any pending dwell timer if the card is removed mid-hover (e.g.
+  // scrolled out of the virtualized grid and recycled).
+  useEffect(() => {
+    return () => {
+      if (dwellTimerRef.current !== null) clearTimeout(dwellTimerRef.current)
+    }
+  }, [])
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -27,6 +45,19 @@ export function PhotoCard({ photo, width }: PhotoCardProps) {
     // card that often would be wasted work for a purely visual effect.
     cardRef.current?.style.setProperty('--x', `${event.clientX - rect.left}px`)
     cardRef.current?.style.setProperty('--y', `${event.clientY - rect.top}px`)
+  }
+
+  function handleMouseEnter() {
+    if (!hasInteracted) return
+    dwellTimerRef.current = window.setTimeout(() => setShowCaption(true), CAPTION_DWELL_MS)
+  }
+
+  function handleMouseLeave() {
+    if (dwellTimerRef.current !== null) {
+      clearTimeout(dwellTimerRef.current)
+      dwellTimerRef.current = null
+    }
+    setShowCaption(false)
   }
 
   function handleDownload(event: MouseEvent<HTMLButtonElement>) {
@@ -41,6 +72,8 @@ export function PhotoCard({ photo, width }: PhotoCardProps) {
       className={styles.card}
       style={{ width, height }}
       onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       {/* Clipped to the photo's own rectangle (sharp corners, no overflow) */}
       <div className={styles.clip}>
@@ -83,7 +116,7 @@ export function PhotoCard({ photo, width }: PhotoCardProps) {
       {/* Outside .clip on purpose — must be able to render past the photo's
           own edges when the cursor is near the top, which overflow: hidden
           on .clip would otherwise cut off. */}
-      <span className={styles.caption}>{caption}</span>
+      {showCaption && <span className={styles.caption}>{caption}</span>}
     </div>
   )
 }

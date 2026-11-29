@@ -36,7 +36,8 @@ ha svaret klart:
 
 - **Ett enda typsnitt: Lato** (Google Fonts, gratis, självhostad via `@fontsource/lato`).
   Hierarki byggs genom vikt, inte genom ett andra typsnitt.
-- Skala (oförändrad från `wireframe-spec.md`): 14 / 16 / 20 / 28 / 40px
+- Skala (oförändrad från `wireframe-spec.md`): 14 / 16 / 20 / 28 / 40px, plus ett extra
+  litet steg på 12px (`--font-size-xs`) enbart för hover-captionen på bildkorten
 - Lato finns bara i vikterna **100/300/400/700/900** (ingen 500/600) — vikt-paren är satta
   efter det, inte efter en idealisk skala som inte finns: brödtext/metadata/knappar/aktiva
   val `400`, rubriker `700`, felmeddelande `900` (medvetet tyngre än en rubrik — se "Hur vi

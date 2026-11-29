@@ -43,3 +43,37 @@
 .input::placeholder {
   color: var(--color-text-secondary);
 }
+
+/* The browser's own built-in clear ("x") button for type="search" inputs
+   renders inconsistently across browsers/OSes (often colorful, emoji-like)
+   and ignores our design tokens entirely. Switched off in favor of our own
+   .clear button below, which we fully control. */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.clear {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-chrome-pill);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--color-text);
+}
+
+.clear svg {
+  width: 14px;
+  height: 14px;
+}
