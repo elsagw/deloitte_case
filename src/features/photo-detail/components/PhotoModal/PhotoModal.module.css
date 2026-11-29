@@ -11,12 +11,16 @@
   cursor: zoom-out;
 }
 
+/* A fixed size, deliberately not sized to each photo's own aspect ratio —
+   same as unsplash.com's own modal (see inspiration.md): the white surface
+   is always the same shape, photos fit *within* it (letterboxed if their
+   proportions don't match), rather than the modal resizing per photo. */
 .surface {
   position: relative;
   display: flex;
   flex-direction: column;
-  max-width: min(90vw, 1200px);
-  max-height: 85vh;
+  width: min(900px, 90vw);
+  height: min(640px, 85vh);
   background: var(--color-bg);
   /* The modal surface is UI chrome, not photo content — rounded, per the
      style-tokens.md corner rule (content stays sharp; only the photo
@@ -61,21 +65,33 @@
   opacity: 0.85;
 }
 
+/* Fills whatever space is left under .header, in the fixed-size .surface —
+   object-fit: contain does the letterboxing when a photo's own aspect
+   ratio doesn't match the frame. */
+.imageWrapper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .image {
   display: block;
   max-width: 100%;
-  max-height: 70vh;
-  width: auto;
-  height: auto;
-  margin: 0 auto;
+  max-height: 100%;
+  object-fit: contain;
   /* Deliberately sharp — it's the photograph, the one thing in this
      component that is content rather than chrome. */
   border-radius: var(--radius-content);
 }
 
 .loadingBox {
-  width: min(600px, 80vw);
-  height: 400px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Close button and arrows live outside .surface, directly on .backdrop —

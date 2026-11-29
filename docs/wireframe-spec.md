@@ -38,8 +38,10 @@ approximation hade gjort.
 
 ## Modal (bilddetalj) — detaljerad spec
 
-- En **vit yta** i mitten av skärmen med bilden; allt utanför den vita ytan är en mörkare
-  overlay/bakgrund.
+- En **vit yta i FAST storlek** (samma mått oavsett bildens egna proportioner, precis som
+  unsplash.com) i mitten av skärmen med bilden; bilden anpassas inom ytan (brevlådeformat om
+  proportionerna inte matchar) istället för att ytan ändrar storlek per bild. Allt utanför
+  den vita ytan är en mörkare overlay/bakgrund.
 - **Pilar (föregående/nästa) och kryss (stäng) ligger utanför den vita ytan**, i overlay-
   bakgrunden — inte ovanpå bilden.
 - Klick **utanför** den vita ytan (var som helst i overlay-bakgrunden) stänger modalen —

@@ -139,11 +139,13 @@ export function PhotoModal() {
         {!isLoading && !loadError && !photo && <EmptyState query={photoId} />}
 
         {photo && (
-          <img
-            src={photo.urls.regular}
-            alt={photo.alt_description ?? photo.description ?? ''}
-            className={styles.image}
-          />
+          <div className={styles.imageWrapper}>
+            <img
+              src={photo.urls.regular}
+              alt={photo.alt_description ?? photo.description ?? ''}
+              className={styles.image}
+            />
+          </div>
         )}
       </div>
 
