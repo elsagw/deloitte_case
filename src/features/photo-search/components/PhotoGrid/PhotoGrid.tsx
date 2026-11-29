@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Masonry, useInfiniteLoader } from 'masonic'
 import type { UnsplashPhoto } from '../../api/types'
 import { PhotoCard } from '../PhotoCard/PhotoCard'
@@ -8,6 +8,7 @@ interface PhotoGridProps {
   hasNextPage: boolean
   fetchNextPage: () => Promise<unknown>
   hasInteracted: boolean
+  query: string
 }
 
 // columnWidth/columnGutter approximate the breakpoints in wireframe-spec.md
@@ -17,7 +18,17 @@ interface PhotoGridProps {
 const COLUMN_WIDTH = 240
 const COLUMN_GUTTER = 16 // matches the --space-3 design token
 
-export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted }: PhotoGridProps) {
+export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted, query }: PhotoGridProps) {
+  // Kept fresh via an effect (not written directly during render — React
+  // refs shouldn't be mutated while rendering) but NOT a dependency of
+  // renderCard's useMemo below — a ref read at call time, so renderCard's
+  // identity (and thus whether masonic remounts every card) only depends on
+  // hasInteracted, never on the query changing with every keystroke.
+  const queryRef = useRef(query)
+  useEffect(() => {
+    queryRef.current = query
+  }, [query])
+
   // A ref, not the hook's `isFetchingNextPage` state — that state only
   // updates on the *next* render, so two onRender calls firing in the same
   // tick (which happens in practice, e.g. under React StrictMode's double
@@ -52,7 +63,9 @@ export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted }:
   // card each time.
   const renderCard = useMemo(() => {
     function PhotoCardRenderer({ data, width }: { data: UnsplashPhoto; width: number }) {
-      return <PhotoCard photo={data} width={width} hasInteracted={hasInteracted} />
+      return (
+        <PhotoCard photo={data} width={width} hasInteracted={hasInteracted} query={queryRef.current} />
+      )
     }
     return PhotoCardRenderer
   }, [hasInteracted])

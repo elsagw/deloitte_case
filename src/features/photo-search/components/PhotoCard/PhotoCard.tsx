@@ -9,6 +9,11 @@ interface PhotoCardProps {
   photo: UnsplashPhoto
   width: number
   hasInteracted: boolean
+  // The search query this photo was rendered under — passed through to the
+  // modal via router state, so it can reuse the exact same cached result
+  // list for its prev/next navigation (see usePhotoSearch.ts) instead of
+  // introducing a separate shared store.
+  query: string
 }
 
 // How long the cursor has to rest on a card before the caption appears —
@@ -22,7 +27,7 @@ const CAPTION_DWELL_MS = 2500
 // dwell delay, and only once the visitor has actually clicked somewhere on
 // the page at least once (hasInteracted), so it never surprises someone
 // whose cursor is merely resting over the page before they've engaged with it.
-export function PhotoCard({ photo, width, hasInteracted }: PhotoCardProps) {
+export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps) {
   const location = useLocation()
   const cardRef = useRef<HTMLDivElement>(null)
   const dwellTimerRef = useRef<number | null>(null)
@@ -79,7 +84,7 @@ export function PhotoCard({ photo, width, hasInteracted }: PhotoCardProps) {
       <div className={styles.clip}>
         <Link
           to={`/photos/${photo.id}`}
-          state={{ backgroundLocation: location }}
+          state={{ backgroundLocation: location, query }}
           className={styles.link}
           aria-label={caption}
         >

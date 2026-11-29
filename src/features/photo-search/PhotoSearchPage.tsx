@@ -30,6 +30,7 @@ export function PhotoSearchPage() {
           hasNextPage={Boolean(hasNextPage)}
           fetchNextPage={fetchNextPage}
           hasInteracted={hasInteracted}
+          query={query}
         />
       )}
     </main>

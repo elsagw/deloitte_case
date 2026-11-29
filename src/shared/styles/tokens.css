@@ -13,6 +13,7 @@
   --color-bg: #fafaf9;
   --color-border: #e2e2e0;
   --color-hover-overlay: rgba(0, 0, 0, 0.45);
+  --color-modal-backdrop: rgba(18, 18, 18, 0.92); /* tinted from --color-text, not a new hue */
 
   /* Typography — a single family (Lato), hierarchy comes from weight.
      Lato ships 100/300/400/700/900 only (no 500/600) — the scale below

@@ -116,3 +116,13 @@ export async function listPhotos(page: number): Promise<PhotoPage> {
     nextPage: hasNextPageLink(response.headers.get('Link')) ? page + 1 : null,
   }
 }
+
+// Fetches a single photo directly by id. Only needed as a fallback for
+// PhotoModal: when a photo was opened from the grid, its full data is
+// already sitting in the search/trending cache (see usePhoto.ts) and this
+// is never called — this exists for a direct/pasted link to /photos/:id,
+// where there's no list in cache to find the photo in.
+export async function getPhoto(id: string): Promise<UnsplashPhoto> {
+  const response = await request(`/photos/${id}`, {})
+  return (await response.json()) as UnsplashPhoto
+}

@@ -25,3 +25,6 @@ anropet.
 ---
 
 ## (lägg till fler idéer nedanför i samma format)
+
+- lägga upp på netlify?
+- vilka säkerhetsåtegäder behöver jag lägga till/kontrollera?
