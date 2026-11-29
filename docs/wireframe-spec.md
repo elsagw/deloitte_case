@@ -27,10 +27,18 @@ approximation hade gjort.
   **"Search for images"**.
 - **Temarad under sökrutan:** klickbara förslag, aktivt valt tema markeras med ett **svart
   streck under texten** — ingen bakgrundsfärg, bara understrykning. **Byggd** (`ThemeRow`).
-  Orden är **vår egen lista** (Nature, Architecture, Street, Minimal, Portraits, Textures) —
-  medvetet inte en kopia av Unsplashs egna kategorier (wallpapers/nature/film/...), bara samma
-  idé: rekommendationer för den som är osäker på vad den letar efter. Klick sätter bara
-  sökrutans text — återanvänder hela sökvägen rakt av, ingen separat "topic"-logik.
+  Orden är **vår egen lista** (Trending, Nature, Architecture, Street, Minimal, Portraits,
+  Textures) — medvetet inte en kopia av Unsplashs egna kategorier (wallpapers/nature/film/...),
+  bara samma idé: rekommendationer för den som är osäker på vad den letar efter.
+  - **"Trending"** är vår egen namngivning av startvyn/landningssidan (det Unsplash kallar
+    "Features") — klick på den nollställer till samma popularitetssorterade grid som visas
+    vid första besöket.
+  - Klick på ett tema sätter den **faktiska sökfrågan** (vad som hämtas från API:et), men
+    **skriver inte ut ordet i sökrutan** — rutan töms/visar sin placeholder, och understrykningen
+    i temaraden är den enda visuella markören för vilket tema som är aktivt. Skriver man i
+    sökrutan istället avaktiveras det valda temat (och vice versa).
+  - Återanvänder hela den befintliga sökvägen (samma `usePhotoSearch`, samma cache-nyckel) —
+    ingen separat "topic"-logik eller eget API-anrop.
 - **Bildkort i griden: raka hörn, inte rundade.** Gäller all interaktiv UI (sökruta, knappar,
   modal) är rundad — se uppdaterad hörn-regel i `style-tokens.md`: innehåll rakt, chrome runt.
 - **Hover på ett bildkort:**
