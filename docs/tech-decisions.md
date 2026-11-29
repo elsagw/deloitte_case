@@ -1,0 +1,68 @@
+# Tekniska arkitekturbeslut — låst 2026-11-29
+
+Det här är beslut om *hur* vi bygger (bibliotek, mönster), som komplement till `wireframe-spec.md`
+(layout/states) och `style-tokens.md` (visuellt). Dessa är de du ska kunna motivera djupast i
+kodgenomgången, eftersom de direkt svarar mot caset: *"handling long running operations in the
+background"* och *"do you load everything at once or do you paginate?"*.
+
+## Paginering: infinite scroll (inte "Ladda fler"-knapp)
+
+**Beslut:** infinite scroll, triggat av en **IntersectionObserver** på en liten "sentinel"-
+komponent längst ner i listan — inte genom att lyssna på `scroll`-eventet och räkna `scrollTop`
+manuellt (den äldre, mindre performanta metoden).
+
+**Varför ändrat från tidigare rekommendation (Ladda fler-knapp):** din poäng — infinite scroll
+känns modernare och är det faktiska standardmönstret i produkter som gör exakt det här idag
+(Unsplash själva använder det). Button-varianten var ett försiktigare förstahandsval för att
+hålla koll på rate limit-risken, men det löser vi istället direkt i mekaniken (se nedan) utan
+att offra UX.
+
+**Hur vi mildrar rate limit-risken ändå (eftersom requests nu sker automatiskt, inte vid klick):**
+- Begär max tillåtna `per_page` (30 för Unsplash) per anrop → färre totala requests för samma
+  mängd bilder
+- Cacha redan hämtade sidor (se data-lager nedan) → scrollar man upp och ner igen görs inga nya
+  anrop
+- Om vi träffar rate limit: visa **Fel-state** (från `style-tokens.md`, skild från "tomt
+  resultat" via ikon/vikt/kant) och **pausa** vidare automatisk hämtning tills användaren själv
+  försöker igen — en appkrasch eller ett tyst fel hade varit sämre än en synlig, ärlig paus.
+
+## Rendering: virtualiserad masonry-grid
+
+**Beslut:** `masonic` — ett React-bibliotek byggt specifikt för virtualiserade masonry-grids av
+bilder (samma problemtyp som oss: olika bildhöjder, stora listor). Alternativ om det känns för
+"magiskt" att motivera: `@tanstack/react-virtual`, mer lågnivå, kräver att vi själva bygger
+rad-grupperingen för masonry-layouten.
+
+**Vad virtualisering faktiskt gör, för att kunna förklara det enkelt i rummet:** bara de bildkort
+som är synliga i viewporten (+ en liten marginal) finns som riktiga DOM-noder. Scrollar man förbi
+ett kort tas dess DOM-nod bort och återanvänds för nästa kort som scrollas in — istället för att
+DOM:en växer till tusentals noder efter en lång scroll-session. Samma grundidé som FlashList på
+mobil, fast webbens motsvarighet.
+
+**Varför det är värt komplexiteten:** det är bokstavligen caset's egen fråga — "load everything
+at once or paginate?" — och svaret "vi paginerar OCH vi virtualiserar renderingen" är ett starkare,
+mer genomtänkt svar än endera delen för sig. Om tiden blir knapp: en enkel CSS multi-column-grid
+utan virtualisering är en fullt rimlig nedskalning att nämna proaktivt ("detta hade jag förenklat
+om datamängden var mindre eller tiden kortare") — hellre det än en virtualiserad grid som är
+buggig under en live-demo.
+
+## Data-lager: TanStack Query (`useInfiniteQuery`)
+
+**Beslut:** TanStack Query för all server-state (bilderna), med dess inbyggda
+`useInfiniteQuery`-hook för just detta mönster (sida-för-sida, triggat av scroll).
+
+**Varför, kopplat till `case-brief.md`:** vi har redan motiverat att vi INTE vill ha
+Redux/Zustand eftersom inget state är delat på ett sätt som motiverar det — TanStack Query
+hanterar cache, refetch, loading/error-states och paginering åt oss deklarativt, vilket är
+precis den typen av "best practice för long-running operations" caset efterfrågar, utan att vi
+behöver bygga det själva (och utan att det är en global state manager i Redux-bemärkelse — det är
+specifikt en server-state-cache).
+
+## Sammanfattning av hela kedjan (bra att kunna rita på en whiteboard)
+
+```
+Scroll → sentinel-element synligt (IntersectionObserver)
+       → useInfiniteQuery hämtar nästa sida (om inte redan cachad)
+       → masonic lägger till nya items i den virtualiserade listan
+       → endast synliga kort finns som DOM-noder
+```

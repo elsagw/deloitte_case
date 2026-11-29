@@ -1,0 +1,57 @@
+/*
+ * Design tokens — direct translation of docs/style-tokens.md.
+ * Change a value here, it changes everywhere. Nothing below should ever
+ * hardcode a hex color, font size, or spacing value directly — reference
+ * these variables instead.
+ */
+
+:root {
+  /* Color — grayscale only, by deliberate choice (see style-tokens.md).
+     The photographs supply all the color; the UI stays quiet. */
+  --color-text: #121212;
+  --color-text-secondary: #6b6b6b;
+  --color-bg: #fafaf9;
+  --color-border: #e2e2e0;
+  --color-hover-overlay: rgba(0, 0, 0, 0.45);
+
+  /* Typography — a single family (Archivo), hierarchy comes from weight. */
+  --font-family: 'Archivo', system-ui, sans-serif;
+
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 28px;
+  --font-size-2xl: 40px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600; /* used for the error state only */
+  --font-weight-bold: 700;
+
+  /* Spacing scale — 4 / 8 / 16 / 24 / 32 / 48 / 64 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+
+  /* Corners — content is always sharp, interactive chrome is always round. */
+  --radius-content: 0;
+  --radius-chrome-pill: 9999px; /* search bar, buttons */
+  --radius-chrome-panel: 16px; /* modal surface */
+
+  /* Border weights — fel-state uses a heavier border instead of a color. */
+  --border-width-default: 1px;
+  --border-width-error: 2px;
+
+  /* Focus ring — high-contrast, same in every state, accent-free. */
+  --focus-ring: 2px solid var(--color-text);
+  --focus-ring-offset: 2px;
+
+  /* Grid breakpoints, matching wireframe-spec.md */
+  --breakpoint-tablet: 700px;
+  --breakpoint-desktop: 1200px;
+  --grid-gutter: var(--space-3);
+}

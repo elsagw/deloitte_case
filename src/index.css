@@ -1,0 +1,41 @@
+/* Self-hosted Archivo weights we actually use (see tokens.css: 400/500/600/700) */
+@import '@fontsource/archivo/400.css';
+@import '@fontsource/archivo/500.css';
+@import '@fontsource/archivo/600.css';
+@import '@fontsource/archivo/700.css';
+
+@import './shared/styles/tokens.css';
+
+/* Minimal reset — just enough to stop the browser's own defaults
+   (margins, box-sizing) from fighting the layout. Not a full reset
+   library, since we don't need one for an app this size. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere, accent-free per style-tokens.md */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}

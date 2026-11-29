@@ -23,6 +23,28 @@ API:et vi hämtar från. Om vi avviker härifrån ska det vara ett medvetet val,
 **Vad vi medvetet INTE kopierar:** Unsplash har enorm komplexitet (inloggning, +-prenumeration,
 AI-sökikon, editor). Vi tar grid- och modal-mönstret, inte feature-ytan.
 
+### Specifika detaljer du (Elsa) pekade ut och ville ha med, 2026-11-29
+
+Efter en runda där du själv klickade runt på unsplash.com igen:
+
+- **Ingen hero-sida.** Sökruta + grid direkt, inget mellansteg att klicka sig förbi.
+- **Sökruta:** högst upp, helt rundad, förstoringsglas-ikon, placeholder "Search for images".
+- **Temarad under sökrutan** (t.ex. Nature, Travel): aktivt tema markeras med ett svart streck
+  under texten, ingen bakgrundsfärg på chipsen.
+- **Bildkorten i griden har raka hörn** — medveten kontrast mot den rundade sökrutan.
+- **Hover på ett bildkort:** kanterna skuggas/mörknar lätt, en download-knapp tonas in, en kort
+  textbeskrivning följer muspekaren, och muspekaren blir ett "+" (signalerar "klickbar/förstorbar").
+- **Modal:** vit yta i mitten med bilden; pilar och kryss ligger *utanför* den vita ytan, i den
+  mörkare bakgrunden — inte ovanpå bilden själv. Klick var som helst utanför den vita ytan stänger
+  modalen (inte bara på krysset). Muspekaren blir "−" över bakgrunden — spegelbild av "+" i griden.
+- **Sticky header inuti modalen** (kreatör + download-knapp syns alltid vid scroll) + att scrolla
+  ner visar liknande bilder — vi noterar den, men flaggar den som stretch/"vad jag hade gjort med
+  mer tid" snarare än MVP (kräver ett extra API-anrop för relaterade bilder).
+- **Skeleton vid laddning**, samma form som den riktiga griden — bekräftar vårt tidigare val,
+  inte en ny insikt, men bra att du oberoende landade i samma sak.
+- **Masonry/Pinterest-känsla:** bilderna är olika stora efter sin egen proportion, inte en
+  enhetlig kvadratgrid — bekräftar samma sak från Cosmos-referensen nedan.
+
 ## 2. Are.na (are.na)
 
 **Varför den är relevant:** extremt återhållsam, textdriven, nästan avig mot dekoration —
