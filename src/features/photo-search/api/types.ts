@@ -17,6 +17,10 @@ export interface UnsplashPhoto {
   }
   links: {
     html: string
+    // Must be GETed whenever the user downloads a photo — not optional. Unsplash's
+    // API guidelines require this separate "register a download" call so the
+    // photographer's download count is tracked; just linking to urls.full isn't enough.
+    download_location: string
   }
   user: {
     name: string

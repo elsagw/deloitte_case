@@ -1,0 +1,108 @@
+.card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  /* Photographs are always sharp-cornered (style-tokens.md hörn-regel) — this
+     is content, never rounded like the search bar or buttons. */
+  border-radius: var(--radius-content);
+  /* The native "zoom in" cursor — a magnifying glass with a "+" — is exactly
+     the affordance from inspiration.md, with no custom cursor image needed. */
+  cursor: zoom-in;
+}
+
+/* Covers the whole card invisibly — the actual <a>. The download button
+   below is a sibling, not nested inside it: a <button> inside an <a> is
+   invalid HTML and confuses keyboard/screen-reader navigation. */
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 1; /* above .link's image (also z-index: 1, but .overlay is later in DOM order) */
+  inset: 0;
+  background: linear-gradient(to top, var(--color-hover-overlay), transparent 55%);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+.card:hover .overlay,
+.card:focus-visible .overlay {
+  opacity: 1;
+}
+
+.download {
+  position: absolute;
+  z-index: 2; /* above .link, which stretches over the whole card */
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-chrome-pill);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+  cursor: pointer;
+}
+
+.card:hover .download,
+.card:focus-visible .download {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.downloadIcon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-text);
+}
+
+/* Follows the cursor via --x/--y, set directly on the element style from
+   a mousemove handler (see PhotoCard.tsx) — deliberately not React state,
+   so moving the mouse doesn't trigger a re-render on every pixel. */
+.caption {
+  position: absolute;
+  z-index: 2; /* above .link's image */
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  transform: translate(-50%, -140%);
+  max-width: calc(100% - var(--space-4));
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+.card:hover .caption {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .download,
+  .caption {
+    transition: none;
+  }
+}

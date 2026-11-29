@@ -89,6 +89,19 @@ export async function searchPhotos(query: string, page: number): Promise<PhotoPa
   }
 }
 
+// Unsplash API guideline: downloading a photo must GET its `download_location`
+// URL (a full URL, query string and all — not rebuilt here) to register the
+// download against the photographer, separate from actually fetching the image
+// bytes. Fire-and-forget: a failure here shouldn't block the user from getting
+// their photo, so errors are swallowed rather than thrown.
+export function registerDownload(downloadLocation: string): void {
+  void fetch(downloadLocation, {
+    headers: { Authorization: `Client-ID ${requireAccessKey()}` },
+  }).catch(() => {
+    /* best-effort tracking call — nothing the user needs to see if it fails */
+  })
+}
+
 // Used for the trending start view (wireframe-spec.md point 1) when there's
 // no search query yet — ordered by popularity so the grid never feels random.
 export async function listPhotos(page: number): Promise<PhotoPage> {

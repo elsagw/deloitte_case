@@ -1,0 +1,27 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 360px;
+  margin: var(--space-6) auto;
+  padding: var(--space-5);
+  text-align: center;
+  border: var(--border-width-default) solid var(--color-border);
+  /* Only photographs get sharp corners (style-tokens.md) — this is a UI
+     message box, not content, so it belongs to the rounded "chrome" family. */
+  border-radius: var(--radius-chrome-panel);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-secondary);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}

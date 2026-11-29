@@ -1,0 +1,83 @@
+import { useRef } from 'react'
+import type { MouseEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import type { UnsplashPhoto } from '../../api/types'
+import { registerDownload } from '../../api/unsplashClient'
+import styles from './PhotoCard.module.css'
+
+interface PhotoCardProps {
+  photo: UnsplashPhoto
+  width: number
+}
+
+// The hover-state bundle from inspiration.md: a shadowed overlay, a download
+// button, a caption that follows the cursor, and the cursor itself becoming
+// "zoom-in" — all driven by plain CSS :hover plus one mousemove handler for
+// the caption's position.
+export function PhotoCard({ photo, width }: PhotoCardProps) {
+  const location = useLocation()
+  const cardRef = useRef<HTMLDivElement>(null)
+  const caption = photo.alt_description ?? photo.description ?? 'Untitled photo'
+  const height = Math.round((width * photo.height) / photo.width)
+
+  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    // Written directly to the DOM node, not through React state — this
+    // fires on every pixel of mouse movement, and re-rendering the whole
+    // card that often would be wasted work for a purely visual effect.
+    cardRef.current?.style.setProperty('--x', `${event.clientX - rect.left}px`)
+    cardRef.current?.style.setProperty('--y', `${event.clientY - rect.top}px`)
+  }
+
+  function handleDownload(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault()
+    registerDownload(photo.links.download_location)
+    window.open(photo.urls.full, '_blank', 'noopener,noreferrer')
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      className={styles.card}
+      style={{ width, height }}
+      onMouseMove={handleMouseMove}
+    >
+      <Link
+        to={`/photos/${photo.id}`}
+        state={{ backgroundLocation: location }}
+        className={styles.link}
+        aria-label={caption}
+      >
+        <img
+          src={photo.urls.small}
+          alt={caption}
+          width={width}
+          height={height}
+          loading="lazy"
+          className={styles.image}
+        />
+      </Link>
+
+      <span className={styles.overlay} />
+
+      <button
+        type="button"
+        className={styles.download}
+        onClick={handleDownload}
+        aria-label={`Download photo by ${photo.user.name}`}
+      >
+        <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      <span className={styles.caption}>{caption}</span>
+    </div>
+  )
+}

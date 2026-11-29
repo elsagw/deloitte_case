@@ -1,0 +1,40 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.box {
+  background: var(--color-border);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* A few different heights so the skeleton reads as "photos", not a
+   uniform table — a rough approximation of the masonry grid it's
+   standing in for. */
+.box:nth-child(3n) {
+  aspect-ratio: 3 / 4;
+}
+.box:nth-child(3n + 1) {
+  aspect-ratio: 1 / 1;
+}
+.box:nth-child(3n + 2) {
+  aspect-ratio: 4 / 5;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+    opacity: 0.45;
+  }
+}
