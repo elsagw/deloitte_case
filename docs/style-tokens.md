@@ -30,7 +30,11 @@ ha svaret klart:
   kodning som fortfarande fungerar för färgblinda användare (en extra, äkta a11y-poäng att
   nämna om det kommer upp).
 - **Fokusring** (tangentbordsnavigering, a11y-krav oavsett accentfärg eller ej): `2px solid
-  #121212` med `2px offset` — hög kontrast, bara i den primära textfärgen.
+  #121212` med `2px offset` — hög kontrast, bara i den primära textfärgen. Ska bara visas vid
+  **tangentbordsfokus**, inte ett musklick. För textinputs (t.ex. sökrutan) räcker inte ren
+  CSS (`:focus-visible`) — webbläsaren visar den oavsett fokusmetod för textfält, bekräftat
+  live. Löst med en liten JS-koll i `SearchBar.tsx`: `mousedown` före `focus` = klick, annars
+  tangentbord.
 
 ## Typografi
 

@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import styles from './SearchBar.module.css'
 
 interface SearchBarProps {
@@ -13,6 +13,13 @@ interface SearchBarProps {
 // component's, which keeps SearchBar trivial to test in isolation.
 export function SearchBar({ value, onChange }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  // CSS alone can't do "focus ring only for keyboard, never for a mouse
+  // click" here: browsers treat :focus-visible as true on text inputs
+  // regardless of how they were focused (verified live — a plain click
+  // still showed the ring). So we track it ourselves: a mousedown right
+  // before focus means this focus came from a click, not Tab.
+  const [showFocusRing, setShowFocusRing] = useState(false)
+  const focusedViaPointerRef = useRef(false)
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.target.value)
@@ -23,8 +30,24 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
     inputRef.current?.focus()
   }
 
+  function handlePointerDown() {
+    focusedViaPointerRef.current = true
+  }
+
+  function handleFocus() {
+    setShowFocusRing(!focusedViaPointerRef.current)
+    focusedViaPointerRef.current = false
+  }
+
+  function handleBlur() {
+    setShowFocusRing(false)
+  }
+
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={showFocusRing ? `${styles.wrapper} ${styles.wrapperFocusRing}` : styles.wrapper}
+      onMouseDown={handlePointerDown}
+    >
       <svg
         className={styles.icon}
         viewBox="0 0 24 24"
@@ -48,6 +71,8 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         className={styles.input}
         value={value}
         onChange={handleChange}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         placeholder="Search for images"
         aria-label="Search for images"
       />

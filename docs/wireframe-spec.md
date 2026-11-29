@@ -25,8 +25,12 @@ approximation hade gjort.
 
 - **Sökruta:** högst upp, helt rundad (pill-form), förstoringsglas-ikon, placeholder
   **"Search for images"**.
-- **Temarad under sökrutan:** klickbara förslag (t.ex. "Nature", "Travel"...), aktivt valt tema
-  markeras med ett **svart streck under texten** — ingen bakgrundsfärg, bara understrykning.
+- **Temarad under sökrutan:** klickbara förslag, aktivt valt tema markeras med ett **svart
+  streck under texten** — ingen bakgrundsfärg, bara understrykning. **Byggd** (`ThemeRow`).
+  Orden är **vår egen lista** (Nature, Architecture, Street, Minimal, Portraits, Textures) —
+  medvetet inte en kopia av Unsplashs egna kategorier (wallpapers/nature/film/...), bara samma
+  idé: rekommendationer för den som är osäker på vad den letar efter. Klick sätter bara
+  sökrutans text — återanvänder hela sökvägen rakt av, ingen separat "topic"-logik.
 - **Bildkort i griden: raka hörn, inte rundade.** Gäller all interaktiv UI (sökruta, knappar,
   modal) är rundad — se uppdaterad hörn-regel i `style-tokens.md`: innehåll rakt, chrome runt.
 - **Hover på ett bildkort:**

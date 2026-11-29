@@ -10,9 +10,13 @@
   border-radius: var(--radius-chrome-pill);
 }
 
-/* Focus ring lives on the pill (the thing that looks clickable), not on
-   the bare input underneath it. */
-.wrapper:focus-within {
+/* Focus ring lives on the pill, not the bare input — and only when
+   .wrapperFocusRing is applied, which SearchBar.tsx only does for a
+   keyboard-driven focus, not a mouse click. Can't do this in pure CSS:
+   browsers treat text inputs as :focus-visible regardless of how they were
+   focused (confirmed live — :focus-within and :has(:focus-visible) both
+   showed the ring on a plain click too). */
+.wrapperFocusRing {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

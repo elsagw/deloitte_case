@@ -7,6 +7,7 @@ import { usePhotoSearch } from './api/usePhotoSearch'
 import { UnsplashApiError } from './api/unsplashClient'
 import { PhotoGrid } from './components/PhotoGrid/PhotoGrid'
 import { SearchBar } from './components/SearchBar/SearchBar'
+import { ThemeRow } from './components/ThemeRow/ThemeRow'
 import styles from './PhotoSearchPage.module.css'
 
 export function PhotoSearchPage() {
@@ -20,6 +21,7 @@ export function PhotoSearchPage() {
   return (
     <main className={styles.page}>
       <SearchBar value={query} onChange={setQuery} />
+      <ThemeRow query={query} onSelect={setQuery} />
 
       {isLoading && <Skeleton />}
       {isError && <ErrorState kind={errorKind} onRetry={() => refetch()} />}

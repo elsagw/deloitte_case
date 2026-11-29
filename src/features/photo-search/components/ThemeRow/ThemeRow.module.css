@@ -1,0 +1,36 @@
+.row {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  /* So the row can scroll sideways on a narrow viewport instead of wrapping
+     into a second line or forcing the page wider. */
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.topic {
+  flex-shrink: 0;
+  padding: var(--space-1) 0;
+  background: none;
+  border: none;
+  /* Reserved even when inactive, so the active underline doesn't shift
+     the row's height when it appears. */
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.topic:hover {
+  color: var(--color-text);
+}
+
+.topicActive {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  border-bottom-color: var(--color-text);
+}
