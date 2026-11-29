@@ -21,14 +21,17 @@ det mest återhållsamma, och mest "editorial", av de tre alternativen vi vägde
 Det här är den fråga en intervjuare rimligen ställer om de ser att allt är svart/vitt/grått —
 ha svaret klart:
 
-- **Tomt resultat** ("inga träffar"): info-ikon (cirkel med "i"), tunn kantlinje `#E2E2E0`,
-  samma vikt som all annan text. Lugnt, inget alarm.
-- **Fel** (API/nätverk/rate limit): en **▲ varningstriangel-ikon**, tjockare kantlinje (2px
-  istället för 1px) runt hela fel-boxen, och **fetare textvikt** (900 istället för 400, tyngre
-  än till och med en rubrik) på felmeddelandet. Skillnaden mot "tomt resultat" kommuniceras
-  alltså via **ikonform + vikt + kanttjocklek**, inte färg — en medveten, synlig semantisk
-  kodning som fortfarande fungerar för färgblinda användare (en extra, äkta a11y-poäng att
-  nämna om det kommer upp).
+- **Tomt resultat** ("inga träffar"): **ingen ram, ingen ikon** — en rubrikrad (`--font-size-xl`,
+  fet) med sökordet, och en lugn hjälprad under i sekundär textfärg. Står löst på sidan, inte
+  i en box. En tidigare version hade en rundad ram + en cirkel-info-ikon, som kändes generisk
+  ("SaaS empty state") — bytt efter att ha jämfört några riktningar (se beslutet 2026-11-29).
+- **Fel** (API/nätverk/rate limit): en **bordered box** med en **▲ varningstriangel-ikon**,
+  tjockare kantlinje (2px), **fetare textvikt** (900, tyngre än till och med en rubrik), och en
+  retry-knapp. Skillnaden mot "tomt resultat" är nu inte bara ikonform/vikt utan **närvaro av
+  en ram och en knapp överhuvudtaget** — tomt resultat är ren text, fel är en avgränsad,
+  handlingsbar box. Fortfarande ingen färg i vare sig state — en medveten, synlig semantisk
+  kodning som fungerar även för färgblinda användare (en extra, äkta a11y-poäng att nämna om
+  det kommer upp).
 - **Fokusring** (tangentbordsnavigering, a11y-krav oavsett accentfärg eller ej): `2px solid
   #121212` med `2px offset` — hög kontrast, bara i den primära textfärgen. Ska bara visas vid
   **tangentbordsfokus**, inte ett musklick. För textinputs (t.ex. sökrutan) räcker inte ren
