@@ -1,0 +1,105 @@
+import type { PhotoPage, UnsplashPhoto } from './types'
+
+const BASE_URL = 'https://api.unsplash.com'
+const ACCESS_KEY = import.meta.env.VITE_UNSPLASH_ACCESS_KEY as string | undefined
+
+// Unsplash's own max — fewer total requests for the same number of photos,
+// which matters directly for the demo key's 50 req/h limit (tech-decisions.md).
+const PER_PAGE = 30
+
+export type UnsplashApiErrorKind = 'rate_limit' | 'network' | 'unknown'
+
+// A typed error so the UI layer (the future Fel-state component) can tell
+// "we're offline" apart from "Unsplash rejected the request" without
+// string-matching error messages.
+export class UnsplashApiError extends Error {
+  kind: UnsplashApiErrorKind
+
+  constructor(message: string, kind: UnsplashApiErrorKind) {
+    super(message)
+    this.name = 'UnsplashApiError'
+    this.kind = kind
+  }
+}
+
+function requireAccessKey(): string {
+  if (!ACCESS_KEY) {
+    // A missing key is a setup mistake, not something the Fel-state UI
+    // should try to explain to an end user — fail loudly and specifically
+    // instead of letting every request mysteriously come back unauthorized.
+    throw new Error(
+      'VITE_UNSPLASH_ACCESS_KEY is not set. Copy .env.example to .env and add your own key ' +
+        '(see https://unsplash.com/oauth/applications).',
+    )
+  }
+  return ACCESS_KEY
+}
+
+async function request(path: string, params: Record<string, string>): Promise<Response> {
+  const url = new URL(`${BASE_URL}${path}`)
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value)
+  }
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Client-ID ${requireAccessKey()}`,
+        'Accept-Version': 'v1',
+      },
+    })
+  } catch {
+    // fetch() only throws for things like being offline or a DNS failure —
+    // a real network problem, distinct from Unsplash responding with an
+    // error status (handled below).
+    throw new UnsplashApiError('Could not reach Unsplash — check your connection.', 'network')
+  }
+
+  if (!response.ok) {
+    // Unsplash returns 403 both for an exhausted rate limit and for some
+    // auth problems. 403 is by far the most likely cause on a demo key
+    // (50 req/h), so we surface it as the rate-limit kind — see the
+    // reasoning in docs/tech-decisions.md.
+    const kind: UnsplashApiErrorKind = response.status === 403 ? 'rate_limit' : 'unknown'
+    throw new UnsplashApiError(`Unsplash API responded with ${response.status}`, kind)
+  }
+
+  return response
+}
+
+// Parses the `Link` response header Unsplash sends on /photos, e.g.
+// `<https://api.unsplash.com/photos?page=2>; rel="next", <...>; rel="last"`.
+// /search/photos doesn't need this — it reports total_pages directly.
+function hasNextPageLink(linkHeader: string | null): boolean {
+  if (!linkHeader) return false
+  return linkHeader.split(',').some((part) => part.includes('rel="next"'))
+}
+
+export async function searchPhotos(query: string, page: number): Promise<PhotoPage> {
+  const response = await request('/search/photos', {
+    query,
+    page: String(page),
+    per_page: String(PER_PAGE),
+  })
+  const data = (await response.json()) as { total_pages: number; results: UnsplashPhoto[] }
+  return {
+    results: data.results,
+    nextPage: page < data.total_pages ? page + 1 : null,
+  }
+}
+
+// Used for the trending start view (wireframe-spec.md point 1) when there's
+// no search query yet — ordered by popularity so the grid never feels random.
+export async function listPhotos(page: number): Promise<PhotoPage> {
+  const response = await request('/photos', {
+    page: String(page),
+    per_page: String(PER_PAGE),
+    order_by: 'popular',
+  })
+  const results = (await response.json()) as UnsplashPhoto[]
+  return {
+    results,
+    nextPage: hasNextPageLink(response.headers.get('Link')) ? page + 1 : null,
+  }
+}
