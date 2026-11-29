@@ -62,7 +62,7 @@ till `stretch-goals.md` tillsammans med andra idéer för efter att grunden är 
 
 - Eftersom vi inte har något hero-block finns ingen anledning till en andra typsnittsfamilj
   (ingen display-serif) — **en enda neutral sans** rakt igenom, i linje med Unsplash/Cosmos/Are.na.
-  Valt typsnitt: **Archivo**, se `style-tokens.md`.
+  Valt typsnitt: **Lato**, se `style-tokens.md`.
 - Skala: 14 / 16 / 20 / 28 / 40px räcker — fler nivåer än så är sällan motiverat i en sån här app.
 
 ## Spacing-skala

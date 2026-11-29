@@ -1,8 +1,8 @@
-/* Self-hosted Archivo weights we actually use (see tokens.css: 400/500/600/700) */
-@import '@fontsource/archivo/400.css';
-@import '@fontsource/archivo/500.css';
-@import '@fontsource/archivo/600.css';
-@import '@fontsource/archivo/700.css';
+/* Self-hosted Lato weights we actually use (see tokens.css: 400/700/900 —
+   Lato only ships 100/300/400/700/900, no 500/600). */
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';
+@import '@fontsource/lato/900.css';
 
 @import './shared/styles/tokens.css';
 

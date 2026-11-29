@@ -24,20 +24,23 @@ ha svaret klart:
 - **Tomt resultat** ("inga träffar"): info-ikon (cirkel med "i"), tunn kantlinje `#E2E2E0`,
   samma vikt som all annan text. Lugnt, inget alarm.
 - **Fel** (API/nätverk/rate limit): en **▲ varningstriangel-ikon**, tjockare kantlinje (2px
-  istället för 1px) runt hela fel-boxen, och **fetare textvikt** (600 istället för 400) på
-  felmeddelandet. Skillnaden mot "tomt resultat" kommuniceras alltså via **ikonform + vikt +
-  kanttjocklek**, inte färg — en medveten, synlig semantisk kodning som fortfarande fungerar för
-  färgblinda användare (en extra, äkta a11y-poäng att nämna om det kommer upp).
+  istället för 1px) runt hela fel-boxen, och **fetare textvikt** (900 istället för 400, tyngre
+  än till och med en rubrik) på felmeddelandet. Skillnaden mot "tomt resultat" kommuniceras
+  alltså via **ikonform + vikt + kanttjocklek**, inte färg — en medveten, synlig semantisk
+  kodning som fortfarande fungerar för färgblinda användare (en extra, äkta a11y-poäng att
+  nämna om det kommer upp).
 - **Fokusring** (tangentbordsnavigering, a11y-krav oavsett accentfärg eller ej): `2px solid
   #121212` med `2px offset` — hög kontrast, bara i den primära textfärgen.
 
 ## Typografi
 
-- **Ett enda typsnitt: Archivo** (Google Fonts, gratis, brett viktspektrum 100–900).
+- **Ett enda typsnitt: Lato** (Google Fonts, gratis, självhostad via `@fontsource/lato`).
   Hierarki byggs genom vikt, inte genom ett andra typsnitt.
 - Skala (oförändrad från `wireframe-spec.md`): 14 / 16 / 20 / 28 / 40px
-- Vikt-par: brödtext/metadata `400`, knappar/aktiva val `500`, rubriker `700`,
-  felmeddelande `600` (se ovan)
+- Lato finns bara i vikterna **100/300/400/700/900** (ingen 500/600) — vikt-paren är satta
+  efter det, inte efter en idealisk skala som inte finns: brödtext/metadata/knappar/aktiva
+  val `400`, rubriker `700`, felmeddelande `900` (medvetet tyngre än en rubrik — se "Hur vi
+  då signalerar fel" ovan)
 
 ## Hörn-regel (uppdaterad 2026-11-29)
 

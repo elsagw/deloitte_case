@@ -14,8 +14,11 @@
   --color-border: #e2e2e0;
   --color-hover-overlay: rgba(0, 0, 0, 0.45);
 
-  /* Typography — a single family (Archivo), hierarchy comes from weight. */
-  --font-family: 'Archivo', system-ui, sans-serif;
+  /* Typography — a single family (Lato), hierarchy comes from weight.
+     Lato ships 100/300/400/700/900 only (no 500/600) — the scale below
+     uses exactly the cuts that exist, rather than faking in-between
+     weights the browser would have to synthesize. */
+  --font-family: 'Lato', system-ui, sans-serif;
 
   --font-size-sm: 14px;
   --font-size-base: 16px;
@@ -23,10 +26,9 @@
   --font-size-xl: 28px;
   --font-size-2xl: 40px;
 
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600; /* used for the error state only */
-  --font-weight-bold: 700;
+  --font-weight-regular: 400; /* body, metadata, buttons/active state */
+  --font-weight-bold: 700; /* headings */
+  --font-weight-black: 900; /* error-state emphasis only — heavier than a heading, on purpose */
 
   /* Spacing scale — 4 / 8 / 16 / 24 / 32 / 48 / 64 */
   --space-1: 4px;
