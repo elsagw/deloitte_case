@@ -1,0 +1,18 @@
+import type { UnsplashPhoto } from '../features/photo-search/api/types'
+
+// A minimal but complete photo object, shared by every test file so test
+// data looks the same everywhere. alt_description is what the UI shows as
+// the photo's accessible name, so tests can find photos by it.
+export function makePhoto(id: string): UnsplashPhoto {
+  return {
+    id,
+    description: null,
+    alt_description: `photo ${id}`,
+    width: 4000,
+    height: 3000,
+    color: null,
+    urls: { raw: '', full: `https://images.example/${id}/full`, regular: '', small: '', thumb: '' },
+    links: { html: '', download_location: `https://api.unsplash.com/photos/${id}/download` },
+    user: { name: `Photographer ${id}`, username: id, links: { html: '' } },
+  }
+}

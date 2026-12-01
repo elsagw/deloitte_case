@@ -96,3 +96,35 @@ istället för något jag bara påstår.
 **Varför ingen CD (automatisk publicering):** en publik deploy skulle lägga API-nyckeln i en
 publik bundle, och krocka med argumentet i `case-brief.md` att appen aldrig publiceras
 (Unsplashs API-villkor). I produktion: deploy bakom en BFF/proxy som håller nyckeln server-side.
+
+## Teststrategi — låst 2026-12-01
+
+**Princip (Testing Trophy, Kent C. Dodds — best practice för frontend):** tyngdpunkten på
+**integrationstester** — en hel sida med riktiga komponenter och hooks, bara nätverket fejkat.
+De ger mest trygghet per test, eftersom de bevisar att delarna fungerar *tillsammans*, på samma
+sätt som en användare använder appen. Enhetstester bara för ren logik med många kantfall
+(API-klienten, debounce).
+
+**Tumregel för vad som får ett test:** *skulle jag märka felet direkt genom att klicka runt i
+appen?* Ja → lågt värde, inget test. Nej → testa. Därför testas t.ex. rate limit, offline,
+sista sidan, att "cats" ger *ett* anrop (syns bara i Network-fliken) och fokusringen (syns
+bara med tangentbord) — men inte att en bild öppnas vid klick.
+
+**Testa beteende, inte implementation:** tester hittar element som en användare gör (roll,
+synlig text, `aria-pressed`), och anropar bara publika funktioner. Koden kan skrivas om fritt
+utan att testerna behöver ändras, så länge beteendet är detsamma.
+
+**Vad som fejkas, och varför:**
+- **Nätverket** (`fetch`) — testerna får aldrig anropa riktiga Unsplash: 50 req/h, och ett test
+  som beror på en extern tjänst kan fallera av skäl som inte har med vår kod att göra. Gjort med
+  en liten fejk-`fetch` istället för biblioteket MSW (vanligt i större projekt) — appen har tre
+  endpoints, så ett extra beroende hade gett mer att förklara utan motsvarande vinst.
+- **Masonry-griden** (i sidtesterna) — masonic mäter riktig layout (`ResizeObserver`), som
+  testmiljön (jsdom) saknar. Sidtesterna handlar om dataflödet, inte layouten, så griden byts
+  mot en enkel lista. Griden själv hör hemma i ett E2E-test i en riktig webbläsare (Playwright)
+  — ej gjort, medvetet scope-cut.
+
+**Verifiering att testerna faktiskt fungerar:** efter varje omgång lades buggar in med flit
+(t.ex. debounce borttagen, felruta som aldrig visas) — varje bugg fick minst ett test att bli
+rött. Ett test man aldrig sett bli rött vet man inte om det testar något (manuell "mutation
+testing").

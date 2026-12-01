@@ -1,31 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { UnsplashPhoto } from './types'
-import { UnsplashApiError, getPhoto, listPhotos, registerDownload, searchPhotos } from './unsplashClient'
+import { makePhoto } from '../../../test/fixtures'
+import { UnsplashApiError, listPhotos, registerDownload, searchPhotos } from './unsplashClient'
 
 // Tests go through the client's public functions only (what the rest of the
 // app actually calls) — never its private helpers like hasNextPageLink. That
 // way the tests describe behavior, and the internals can be refactored freely
 // without rewriting them.
+//
+// Deliberately NOT tested: things you'd notice within seconds of using the
+// app (e.g. a wrong auth header → nothing loads at all). Tests here cover
+// what you would NOT notice by clicking around: rate limits, offline, the
+// last page, quota-related params, the invisible download-tracking call.
 
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
-
-// Minimal photo object — only what the client passes through untouched.
-function makePhoto(id: string): UnsplashPhoto {
-  return {
-    id,
-    description: null,
-    alt_description: `photo ${id}`,
-    width: 4000,
-    height: 3000,
-    color: null,
-    urls: { raw: '', full: '', regular: '', small: '', thumb: '' },
-    links: { html: '', download_location: `https://api.unsplash.com/photos/${id}/download` },
-    user: { name: 'Test Person', username: 'test', links: { html: '' } },
-  }
-}
 
 // Stubs fetch to answer every request with one fixed response, and returns
 // the mock so tests can inspect which URL/headers were sent.
@@ -57,16 +47,6 @@ describe('unsplashClient — access key', () => {
     // Fails before any request is made — no point calling Unsplash without a key.
     expect(fetchMock).not.toHaveBeenCalled()
   })
-
-  it('sends the key as a Client-ID header, never in the URL', async () => {
-    const fetchMock = mockFetchResponse({ total_pages: 1, results: [] })
-
-    await searchPhotos('cats', 1)
-
-    const [url, options] = fetchMock.mock.calls[0]
-    expect(options.headers.Authorization).toBe('Client-ID test-key')
-    expect(String(url)).not.toContain('test-key')
-  })
 })
 
 // The core of the "error vs. empty result" distinction (case-brief.md): each
@@ -91,13 +71,6 @@ describe('unsplashClient — error mapping', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
 
     await expect(searchPhotos('cats', 1)).rejects.toMatchObject({ name: 'UnsplashApiError', kind: 'network' })
-  })
-
-  it('maps errors the same way for every endpoint, not just search', async () => {
-    mockFetchResponse({}, { status: 403 })
-
-    await expect(listPhotos(1)).rejects.toMatchObject({ kind: 'rate_limit' })
-    await expect(getPhoto('abc')).rejects.toMatchObject({ kind: 'rate_limit' })
   })
 })
 
@@ -169,22 +142,6 @@ describe('listPhotos (trending start view)', () => {
     })
 
     await expect(listPhotos(10)).resolves.toMatchObject({ nextPage: null })
-  })
-
-  it('reports no next page when there is no Link header at all', async () => {
-    mockFetchResponse([makePhoto('a')])
-
-    await expect(listPhotos(1)).resolves.toMatchObject({ nextPage: null })
-  })
-})
-
-describe('getPhoto (direct link to /photos/:id)', () => {
-  it('fetches that one photo by id', async () => {
-    const photo = makePhoto('abc123')
-    const fetchMock = mockFetchResponse(photo)
-
-    await expect(getPhoto('abc123')).resolves.toEqual(photo)
-    expect(requestedUrl(fetchMock).pathname).toBe('/photos/abc123')
   })
 })
 

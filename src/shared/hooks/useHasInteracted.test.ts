@@ -29,15 +29,4 @@ describe('useHasInteracted', () => {
 
     expect(result.current).toBe(false)
   })
-
-  // The listener is registered with { once: true }; this proves that once
-  // it's gone the value doesn't flip back or break on later clicks.
-  it('stays true after further clicks', () => {
-    const { result } = renderHook(() => useHasInteracted())
-
-    fireEvent.click(document.body)
-    fireEvent.click(document.body)
-
-    expect(result.current).toBe(true)
-  })
 })

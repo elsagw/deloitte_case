@@ -30,7 +30,19 @@ Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfråg
 - [x] `useHasInteracted` (2026-12-01) — false innan klick, true efter klick, och att bara
       musrörelse *inte* räknas. Båda hooksen verifierade med fyra medvetet inlagda buggar —
       alla gav röd körning.
-- [ ] `SearchBar`: att skriv → `onChange`, och att rensa-krysset dyker upp/rensar korrekt
+- [x] **Rensning** (2026-12-01) — 7 tester borttagna som testade sådant man märker direkt
+      genom att klicka runt, eller som överlappade andra (se "Teststrategi" i
+      `tech-decisions.md`).
+- [x] `SearchBar` (2026-12-01) — bara fokusringen (Tab → ring, musklick → ingen ring, och
+      att ett tidigare klick inte döljer ringen för alltid). Skriv/rensa täcks av
+      integrationstesterna nedan.
+- [x] **Integrationstester för `PhotoSearchPage`** (2026-12-01) — 7 tester, hela sidan med
+      riktiga hooks/komponenter, bara nätverket och masonry-griden fejkade: trending vid
+      start, "cats" → exakt ett anrop, 0 träffar → lugnt "No results" (inte fel), 403 →
+      felruta + fungerande retry, tema söker utan att skrivas i rutan, skriva efter tema
+      avaktiverar temat, rensa → tillbaka till trending.
+- [ ] **Integrationstester för `PhotoModal`** — direktlänk, Esc/pilar, klick utanför stänger,
+      download
 
 ## 2. Mobil/touch — olöst just nu
 

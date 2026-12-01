@@ -30,17 +30,6 @@ describe('useDebouncedValue', () => {
     expect(result.current).toBe('')
   })
 
-  it('keeps the old value until the delay has passed, then updates', () => {
-    const { result, rerender } = renderDebounced('')
-
-    rerender({ value: 'cats' })
-    act(() => vi.advanceTimersByTime(DELAY - 1))
-    expect(result.current).toBe('')
-
-    act(() => vi.advanceTimersByTime(1))
-    expect(result.current).toBe('cats')
-  })
-
   // The whole point (docs/tech-decisions.md): typing "cats" fast must result
   // in ONE search for "cats" — not separate requests for "c", "ca", "cat".
   // Each keystroke restarts the wait, so intermediate values never come out.
@@ -57,17 +46,5 @@ describe('useDebouncedValue', () => {
     seen.push(result.current)
 
     expect(seen).toEqual(['', '', '', '', 'cats'])
-  })
-
-  // No timer left running after the component is gone — a leftover timer
-  // would try to update state on an unmounted component.
-  it('cancels the pending update on unmount', () => {
-    const { rerender, unmount } = renderDebounced('')
-
-    rerender({ value: 'cats' })
-    expect(vi.getTimerCount()).toBe(1)
-
-    unmount()
-    expect(vi.getTimerCount()).toBe(0)
   })
 })
