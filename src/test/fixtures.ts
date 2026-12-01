@@ -11,8 +11,19 @@ export function makePhoto(id: string): UnsplashPhoto {
     width: 4000,
     height: 3000,
     color: null,
-    urls: { raw: '', full: `https://images.example/${id}/full`, regular: '', small: '', thumb: '' },
-    links: { html: '', download_location: `https://api.unsplash.com/photos/${id}/download` },
-    user: { name: `Photographer ${id}`, username: id, links: { html: '' } },
+    // Realistic, non-empty URLs: an empty href/src isn't a real link/image to
+    // the accessibility tree, so tests looking things up by role would miss them.
+    urls: {
+      raw: `https://images.example/${id}/raw`,
+      full: `https://images.example/${id}/full`,
+      regular: `https://images.example/${id}/regular`,
+      small: `https://images.example/${id}/small`,
+      thumb: `https://images.example/${id}/thumb`,
+    },
+    links: {
+      html: `https://unsplash.example/photos/${id}`,
+      download_location: `https://api.unsplash.com/photos/${id}/download`,
+    },
+    user: { name: `Photographer ${id}`, username: id, links: { html: `https://unsplash.example/@${id}` } },
   }
 }

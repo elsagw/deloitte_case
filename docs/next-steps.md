@@ -41,8 +41,12 @@ Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfråg
       start, "cats" → exakt ett anrop, 0 träffar → lugnt "No results" (inte fel), 403 →
       felruta + fungerande retry, tema söker utan att skrivas i rutan, skriva efter tema
       avaktiverar temat, rensa → tillbaka till trending.
-- [ ] **Integrationstester för `PhotoModal`** — direktlänk, Esc/pilar, klick utanför stänger,
-      download
+- [x] **Integrationstester för `PhotoModal`** (2026-12-01) — 8 tester, hela routingen
+      (`AppRoutes`) med riktiga `PhotoCard`s: öppnas ovanpå griden utan extra API-anrop, fokus
+      flyttas in i modalen, piltangenter fram/bak, stäng efter bläddring → direkt tillbaka
+      till griden (inte till föregående bild), download registreras hos Unsplash, direktlänk
+      hämtar bilden, stäng från direktlänk → startsidan, okänd bild → felruta med retry.
+      Medvetet *inte* testat: klick utanför stänger (syns direkt när man klickar runt).
 
 ## 2. Mobil/touch — olöst just nu
 

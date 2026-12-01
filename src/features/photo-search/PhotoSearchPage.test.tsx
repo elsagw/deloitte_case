@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeUnsplash } from '../../test/fakeUnsplash'
+import type { FakeUnsplash } from '../../test/fakeUnsplash'
 import { makePhoto } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import type { UnsplashPhoto } from './api/types'
@@ -9,9 +11,7 @@ import { PhotoSearchPage } from './PhotoSearchPage'
 // Integration tests: the real page, real hooks, real TanStack Query, real
 // SearchBar/ThemeRow/EmptyState/ErrorState — only two things are faked:
 //
-// 1. The network (fetch) — a tiny fake Unsplash below. Tests must never hit
-//    the real API (50 req/h, and a test that depends on an outside service
-//    fails for reasons that have nothing to do with our code).
+// 1. The network (fetch) — a tiny fake Unsplash (src/test/fakeUnsplash.ts).
 //
 // 2. The masonry grid — masonic measures real layout (ResizeObserver, element
 //    sizes), which jsdom doesn't have; it crashes there. These tests are
@@ -31,31 +31,6 @@ vi.mock('./components/PhotoGrid/PhotoGrid', () => ({
 afterEach(() => {
   vi.unstubAllGlobals()
 })
-
-interface FakeUnsplash {
-  trending: UnsplashPhoto[]
-  search: Record<string, UnsplashPhoto[]>
-  // When set, every request fails with this status (e.g. 403 = rate limit).
-  failWithStatus?: number
-}
-
-// A fake Unsplash API: answers /photos and /search/photos from the given
-// data. Returns the fetch mock so tests can check which requests were made.
-function fakeUnsplash(api: FakeUnsplash) {
-  const fetchMock = vi.fn(async (input: string | URL) => {
-    const url = new URL(String(input))
-    if (api.failWithStatus) return new Response('{}', { status: api.failWithStatus })
-
-    if (url.pathname === '/photos') return Response.json(api.trending)
-    if (url.pathname === '/search/photos') {
-      const results = api.search[url.searchParams.get('query') ?? ''] ?? []
-      return Response.json({ total_pages: results.length > 0 ? 1 : 0, results })
-    }
-    throw new Error(`Unexpected request in test: ${url}`)
-  })
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
 
 // Every search query actually sent to Unsplash, in order.
 function searchedQueries(fetchMock: ReturnType<typeof fakeUnsplash>): string[] {
