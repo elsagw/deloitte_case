@@ -1,7 +1,6 @@
 import type { PhotoPage, UnsplashPhoto } from './types'
 
 const BASE_URL = 'https://api.unsplash.com'
-const ACCESS_KEY = import.meta.env.VITE_UNSPLASH_ACCESS_KEY as string | undefined
 
 // Unsplash's own max — fewer total requests for the same number of photos,
 // which matters directly for the demo key's 50 req/h limit (tech-decisions.md).
@@ -23,7 +22,10 @@ export class UnsplashApiError extends Error {
 }
 
 function requireAccessKey(): string {
-  if (!ACCESS_KEY) {
+  // Read at call time, not once at module load — same value in the running
+  // app (Vite inlines it at build time either way), but lets tests stub it.
+  const accessKey = import.meta.env.VITE_UNSPLASH_ACCESS_KEY as string | undefined
+  if (!accessKey) {
     // A missing key is a setup mistake, not something the Fel-state UI
     // should try to explain to an end user — fail loudly and specifically
     // instead of letting every request mysteriously come back unauthorized.
@@ -32,7 +34,7 @@ function requireAccessKey(): string {
         '(see https://unsplash.com/oauth/applications).',
     )
   }
-  return ACCESS_KEY
+  return accessKey
 }
 
 async function request(path: string, params: Record<string, string>): Promise<Response> {
@@ -41,11 +43,16 @@ async function request(path: string, params: Record<string, string>): Promise<Re
     url.searchParams.set(key, value)
   }
 
+  // Deliberately OUTSIDE the try below: a missing key is a setup error and
+  // must surface as one — inside the try, the catch would relabel it as a
+  // 'network' error ("check your connection"), which is misleading.
+  const accessKey = requireAccessKey()
+
   let response: Response
   try {
     response = await fetch(url, {
       headers: {
-        Authorization: `Client-ID ${requireAccessKey()}`,
+        Authorization: `Client-ID ${accessKey}`,
         'Accept-Version': 'v1',
       },
     })

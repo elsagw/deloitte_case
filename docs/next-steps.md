@@ -9,8 +9,16 @@ valfria idéer för *efter* att allt här är klart). Skrivet 2026-11-29 efter e
 Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfrågar explicit
 "best practices", och tester är det mest konkreta en code reviewer kan peta på direkt.
 
+- [x] **CI-pipeline** (2026-12-01) — lint, typkontroll, bygge och tester körs automatiskt vid
+      varje push/PR. Motivering i `tech-decisions.md` ("CI").
+- [x] **Bugg hittad och lagad med ett regressionstest** (2026-12-01) — saknad API-nyckel
+      rapporterades som ett *nätverksfel* ("check your connection"), eftersom nyckelkontrollen
+      låg inuti `try`-blocket runt `fetch` och fångades av dess `catch`. Nu ett tydligt
+      setup-fel, och inget anrop görs alls utan nyckel. Testet skrevs *först* och var rött
+      (bevis på buggen), sen lagades koden tills det blev grönt. Det avslöjade även att nyckeln
+      lästes en gång vid modulladdning, vilket gjorde koden otestbar — läses nu vid anrop.
 - [ ] `unsplashClient`: att 403 → `rate_limit`, nätverksfel → `network`, annat → `unknown`
-      (ren logik, mockad `fetch`)
+      (ren logik, mockad `fetch`) — `network` är täckt, resten kvar
 - [ ] `useDebouncedValue`: att den faktiskt väntar ut tiden (Vitests fake timers)
 - [ ] `SearchBar`: att skriv → `onChange`, och att rensa-krysset dyker upp/rensar korrekt
 

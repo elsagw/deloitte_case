@@ -9,5 +9,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    // A fake key so code under test behaves as in a normal setup — tests never
+    // reach the real API (fetch is always mocked). Tests about a *missing*
+    // key override it with vi.stubEnv.
+    env: { VITE_UNSPLASH_ACCESS_KEY: 'test-key' },
   },
 })
