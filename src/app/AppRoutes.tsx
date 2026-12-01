@@ -11,11 +11,14 @@ import { PhotoSearchPage } from '../features/photo-search/PhotoSearchPage'
 // and the modal on top — while the URL still changes to /photos/:photoId
 // (shareable, and the back button closes the modal instead of leaving the page).
 //
-// A direct visit or a page refresh on /photos/:photoId has no background
-// state to fall back on — PhotoModal itself reads that absence
-// (location.state.query is undefined) and falls back to fetching that one
-// photo standalone instead of reusing a search result list, rendering as a
-// normal full page rather than an overlay (see PhotoModal.tsx).
+// A direct visit to /photos/:photoId (a pasted or shared link) has no
+// background state, so only the first route tree renders: the modal on its
+// own, with no grid underneath. It looks the same — the same white surface
+// on the dark backdrop — but PhotoModal reads that absence
+// (location.state.query is undefined) and fetches that one photo by id
+// instead of reusing a search result list, hides prev/next (there is no
+// list to step through), and closing goes to the start page rather than
+// "back" (see PhotoModal.tsx).
 export function AppRoutes() {
   const location = useLocation()
   const state = location.state as { backgroundLocation?: Location } | null

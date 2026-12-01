@@ -12,6 +12,7 @@ and every design/architecture decision (with reasoning) live in [`docs/`](./docs
 - [`docs/style-tokens.md`](./docs/style-tokens.md) — color, typography, corner-radius rules
 - [`docs/tech-decisions.md`](./docs/tech-decisions.md) — pagination, virtualization, data-fetching
   architecture
+- [`docs/next-steps.md`](./docs/next-steps.md) — what's done, what's left, and known limitations
 - [`docs/stretch-goals.md`](./docs/stretch-goals.md) — ideas for after the base requirements are done
 
 ## Setup
@@ -54,10 +55,18 @@ src/
     components/    # Skeleton, EmptyState, ErrorState — used across features
     styles/        # tokens.css — the single source of truth for design tokens
     hooks/
+  test/            # shared test helpers: fake Unsplash API, test data, render with providers
 ```
+
+Tests live next to the code they test (`PhotoModal.test.tsx` beside `PhotoModal.tsx`). The
+testing strategy — what is tested, what isn't, and why — is in `docs/tech-decisions.md`.
 
 Feature-based, not type-based (no single giant `components/` folder) — code that changes
 together lives together.
 
-**Status:** project structure and tooling are wired up and verified (build, lint, and tests all
-pass). Feature implementation (search, grid, modal) is the next step.
+**Status:** the base requirements from the case are built — search with a topic row, a trending
+start view, a virtualized masonry grid with infinite scroll, a routed photo modal (shareable URL,
+prev/next, keyboard, direct links), downloads, and distinct loading, empty, and error states.
+Unit and integration tests run in CI (GitHub Actions) on every push and pull request, together
+with lint, type-check, and a production build. What's left, and known limitations:
+[`docs/next-steps.md`](./docs/next-steps.md).
