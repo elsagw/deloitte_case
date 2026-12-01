@@ -17,8 +17,12 @@ Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfråg
       setup-fel, och inget anrop görs alls utan nyckel. Testet skrevs *först* och var rött
       (bevis på buggen), sen lagades koden tills det blev grönt. Det avslöjade även att nyckeln
       lästes en gång vid modulladdning, vilket gjorde koden otestbar — läses nu vid anrop.
-- [ ] `unsplashClient`: att 403 → `rate_limit`, nätverksfel → `network`, annat → `unknown`
-      (ren logik, mockad `fetch`) — `network` är täckt, resten kvar
+- [x] `unsplashClient` (2026-12-01) — 17 tester: felmappning (403 → `rate_limit`, 500 →
+      `unknown`, nätverksfel → `network`), sidlogik (`nextPage`, sista sidan, 0 träffar),
+      `Link`-headern för trending, rätt query-parametrar (`per_page=30`, `order_by=popular`),
+      nyckeln i header och inte i URL:en, och att `registerDownload` sväljer fel. Testas via
+      de publika funktionerna, inte interna hjälpfunktioner. Verifierat att testerna faktiskt
+      larmar: fyra medvetet inlagda buggar gav alla röd körning.
 - [ ] `useDebouncedValue`: att den faktiskt väntar ut tiden (Vitests fake timers)
 - [ ] `SearchBar`: att skriv → `onChange`, och att rensa-krysset dyker upp/rensar korrekt
 
