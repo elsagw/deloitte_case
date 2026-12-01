@@ -23,7 +23,13 @@ Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfråg
       nyckeln i header och inte i URL:en, och att `registerDownload` sväljer fel. Testas via
       de publika funktionerna, inte interna hjälpfunktioner. Verifierat att testerna faktiskt
       larmar: fyra medvetet inlagda buggar gav alla röd körning.
-- [ ] `useDebouncedValue`: att den faktiskt väntar ut tiden (Vitests fake timers)
+- [x] `useDebouncedValue` (2026-12-01) — första värdet direkt (ingen fördröjning vid
+      sidladdning), väntar ut 400 ms, hoppar över mellanvärden vid snabbt skrivande ("cats" ger
+      EN sökning, inte fyra), och ingen kvarglömd timer efter unmount. Fake timers → snabbt och
+      deterministiskt, inga "flaky" tidsberoende tester i CI.
+- [x] `useHasInteracted` (2026-12-01) — false innan klick, true efter klick, och att bara
+      musrörelse *inte* räknas. Båda hooksen verifierade med fyra medvetet inlagda buggar —
+      alla gav röd körning.
 - [ ] `SearchBar`: att skriv → `onChange`, och att rensa-krysset dyker upp/rensar korrekt
 
 ## 2. Mobil/touch — olöst just nu
