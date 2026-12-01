@@ -66,3 +66,33 @@ Scroll → sentinel-element synligt (IntersectionObserver)
        → masonic lägger till nya items i den virtualiserade listan
        → endast synliga kort finns som DOM-noder
 ```
+
+## CI: GitHub Actions (`.github/workflows/ci.yml`) — tillagt 2026-12-01
+
+**Beslut:** en CI-pipeline som vid varje push till `main` och varje pull request kör exakt det
+en granskare annars hade behövt köra för hand: `npm ci` → lint → typkontroll + produktionsbygge
+(`npm run build`) → tester (`npm run test:run`). Ingen CD (automatisk deploy) — se nedan.
+
+**Varför, enkelt förklarat:** "det funkar på min dator" är inget bevis. CI kör kontrollerna på
+en ren maskin utan min lokala `.env`, mina globala paket eller filer jag glömt committa. Grönt
+= vem som helst kan klona repot och få samma resultat. Rött = felet syns direkt vid commiten
+som orsakade det, inte veckor senare.
+
+**Är det best practice?** Ja — det är standard i i princip alla professionella team, och det
+billigaste sättet att göra "best practices" (som caset efterfrågar) synligt och verifierbart
+istället för något jag bara påstår.
+
+**Medvetna detaljval (bra att kunna förklara):**
+- `npm ci`, inte `npm install` — installerar exakt låsfilens versioner, reproducerbart bygge.
+- `permissions: contents: read` — minsta möjliga behörighet (least privilege); workflowen kan
+  inte skriva till repot även om ett steg skulle bli komprometterat.
+- `concurrency` + `cancel-in-progress` — en ny push avbryter föregående körning; bara senaste
+  commitens resultat är intressant, och det sparar körtid.
+- Ett jobb med steg i följd, inte flera parallella jobb — appen är liten (hela körningen tar
+  under en minut), så uppdelning hade gett komplexitet utan märkbar tidsvinst.
+- Ingen Unsplash-nyckel i CI — testerna mockar nätverket, de ska aldrig träffa riktiga API:et
+  (50 req/h, och tester som beror på en extern tjänst blir instabila).
+
+**Varför ingen CD (automatisk publicering):** en publik deploy skulle lägga API-nyckeln i en
+publik bundle, och krocka med argumentet i `case-brief.md` att appen aldrig publiceras
+(Unsplashs API-villkor). I produktion: deploy bakom en BFF/proxy som håller nyckeln server-side.

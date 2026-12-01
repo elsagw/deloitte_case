@@ -1,0 +1,51 @@
+# Continuous Integration — runs the same checks a reviewer would, automatically,
+# on every push to main and every pull request. If any step fails, the run is
+# red and the commit/PR is marked as broken. Reasoning: docs/tech-decisions.md
+# ("CI").
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow only needs to read the code, never write to
+# the repo. GitHub's own security guidance is to set this explicitly.
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that's still going for the
+# previous push — only the latest commit's result matters.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      # `npm ci`, not `npm install`: installs exactly what package-lock.json
+      # says and fails if the lockfile and package.json disagree — the
+      # build is reproducible, not "whatever versions were newest today".
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # `tsc -b && vite build` — type-checks AND proves the production build
+      # works. No Unsplash key needed: tests stub fetch, and the build only
+      # inlines the (here empty) env var.
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Test
+        run: npm run test:run

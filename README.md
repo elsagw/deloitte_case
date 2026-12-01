@@ -32,6 +32,7 @@ Get a key at <https://unsplash.com/oauth/applications>.
 | `npm run build` | Type-check (`tsc -b`) and build for production |
 | `npm run lint` | Run oxlint |
 | `npm test` | Run the test suite (Vitest, watch mode) |
+| `npm run test:run` | Run the test suite once (what CI runs) |
 | `npm run preview` | Preview the production build locally |
 
 ## Stack, briefly
