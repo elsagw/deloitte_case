@@ -109,6 +109,37 @@ export function registerDownload(downloadLocation: string): void {
   })
 }
 
+// The full-size photo URL, changed so the browser SAVES the file instead of
+// showing it. Why not just <a download>: browsers ignore the `download`
+// attribute for files on another domain (images.unsplash.com ≠ our site) —
+// a security rule, so a site can't make you save another site's file under a
+// name it chose. Instead the image server itself has to say "this is an
+// attachment": Unsplash's image CDN (imgix) does exactly that when the URL has
+// a `dl=<filename>` parameter (verified: it then answers with
+// `Content-Disposition: attachment`). Same approach unsplash.com uses itself.
+//
+// Built with the URL API rather than string concatenation: urls.full already
+// has a query string (Unsplash's own tracking params), which must be kept.
+export function photoDownloadUrl(photo: UnsplashPhoto): string {
+  const url = new URL(photo.urls.full)
+  url.searchParams.set('dl', `${photo.user.username}-${photo.id}-unsplash.jpg`)
+  return url.toString()
+}
+
+// What every Download button does: register the download with Unsplash
+// (required by their API guidelines, see registerDownload) and then save the
+// file. Clicking a temporary link to an attachment URL starts the download
+// without leaving or reloading the page, and without opening a new tab.
+export function downloadPhoto(photo: UnsplashPhoto): void {
+  registerDownload(photo.links.download_location)
+
+  const link = document.createElement('a')
+  link.href = photoDownloadUrl(photo)
+  document.body.append(link)
+  link.click()
+  link.remove()
+}
+
 // Used for the trending start view (wireframe-spec.md point 1) when there's
 // no search query yet — ordered by popularity so the grid never feels random.
 export async function listPhotos(page: number): Promise<PhotoPage> {

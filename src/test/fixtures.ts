@@ -15,7 +15,8 @@ export function makePhoto(id: string): UnsplashPhoto {
     // the accessibility tree, so tests looking things up by role would miss them.
     urls: {
       raw: `https://images.example/${id}/raw`,
-      full: `https://images.example/${id}/full`,
+      // Like Unsplash's real URLs, `full` already carries query params.
+      full: `https://images.example/${id}/full?ixid=track-${id}&fm=jpg`,
       regular: `https://images.example/${id}/regular`,
       small: `https://images.example/${id}/small`,
       thumb: `https://images.example/${id}/thumb`,

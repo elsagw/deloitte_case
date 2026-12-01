@@ -92,16 +92,29 @@ describe('PhotoModal — opened from the grid', () => {
     expect(screen.getByRole('link', { name: 'photo t1' })).toBeInTheDocument()
   })
 
-  // Unsplash API guideline: every download must also call download_location
-  // so the photographer gets credit — invisible to the user.
-  it('download registers the download with Unsplash and opens the full-size photo', async () => {
+  // Both halves are invisible when clicking around in dev: the tracking call
+  // (Unsplash API guideline — the photographer gets credit) and that the
+  // file is actually SAVED, not just shown in a new tab (the `dl` param —
+  // see photoDownloadUrl). jsdom can't download files, so the test records
+  // which link was clicked instead of letting it navigate.
+  it('download registers the download with Unsplash and saves the full-size file', async () => {
+    const clickedHrefs: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clickedHrefs.push(this.href)
+    })
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
     const { user, fetchMock } = await openFromGrid('photo t1')
 
     await user.click(screen.getByRole('button', { name: 'Download' }))
 
     expect(requestedPaths(fetchMock)).toContain('/photos/t1/download')
-    expect(openSpy).toHaveBeenCalledWith(TRENDING[0].urls.full, '_blank', 'noopener,noreferrer')
+    expect(clickedHrefs).toHaveLength(1)
+    const downloadUrl = new URL(clickedHrefs[0])
+    expect(downloadUrl.pathname).toBe('/t1/full')
+    expect(downloadUrl.searchParams.get('dl')).toBe('t1-t1-unsplash.jpg')
+    // Unsplash's own params on the URL are kept, not overwritten.
+    expect(downloadUrl.searchParams.get('ixid')).toBe('track-t1')
+    expect(openSpy).not.toHaveBeenCalled()
   })
 })
 

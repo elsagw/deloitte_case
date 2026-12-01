@@ -5,7 +5,7 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState'
 import { ErrorState } from '../../../../shared/components/ErrorState/ErrorState'
 import { Skeleton } from '../../../../shared/components/Skeleton/Skeleton'
 import type { UnsplashPhoto } from '../../../photo-search/api/types'
-import { UnsplashApiError, registerDownload } from '../../../photo-search/api/unsplashClient'
+import { UnsplashApiError, downloadPhoto } from '../../../photo-search/api/unsplashClient'
 import { usePhotoSearch } from '../../../photo-search/api/usePhotoSearch'
 import { usePhoto } from '../../api/usePhoto'
 import styles from './PhotoModal.module.css'
@@ -65,8 +65,7 @@ export function PhotoModal() {
 
   function handleDownload() {
     if (!photo) return
-    registerDownload(photo.links.download_location)
-    window.open(photo.urls.full, '_blank', 'noopener,noreferrer')
+    downloadPhoto(photo)
   }
 
   // Esc closes, arrow keys step through the list (when one exists).

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { UnsplashPhoto } from '../../api/types'
-import { registerDownload } from '../../api/unsplashClient'
+import { downloadPhoto } from '../../api/unsplashClient'
 import styles from './PhotoCard.module.css'
 
 interface PhotoCardProps {
@@ -67,8 +67,7 @@ export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps
 
   function handleDownload(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
-    registerDownload(photo.links.download_location)
-    window.open(photo.urls.full, '_blank', 'noopener,noreferrer')
+    downloadPhoto(photo)
   }
 
   return (

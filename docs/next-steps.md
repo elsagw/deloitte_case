@@ -66,3 +66,23 @@ på ett vettigt sätt idag?
 - [ ] Testa tab-ordningen genom griden
 - [ ] Besluta om en enkel fokus-trap i modalen är värt tiden, eller om det är ett medvetet
       scope-cut (bra svar på "vad hade du gjort med mer tid")
+
+## 4. Download-knappen sparar nu filen (lagat 2026-12-01)
+
+**Problemet:** knappen öppnade bara bilden i en ny flik (`window.open`) — under en demo ser det
+ut som en bugg. **Orsaken:** webbläsare ignorerar `<a download>` för filer från en annan domän
+(bilderna ligger på `images.unsplash.com`) — en säkerhetsregel, så en sajt inte kan få dig att
+spara en annan sajts fil under ett namn den själv valt. Bildservern måste själv säga "spara
+detta" (`Content-Disposition: attachment`).
+
+**Lösningen:** Unsplashs bild-CDN (imgix) gör just det när URL:en har `dl=<filnamn>` —
+verifierat mot en riktig Unsplash-bild med `curl -I`. Samma sätt som unsplash.com själva gör.
+En gemensam `downloadPhoto()` i `unsplashClient.ts` (registrerar nedladdningen hos Unsplash
+enligt deras riktlinjer + sparar filen), som både bildkortet och modalen anropar — tog samtidigt
+bort duplicerad kod. Filnamn enligt Unsplashs egen konvention: `<fotograf>-<id>-unsplash.jpg`.
+
+**Valt bort:** hämta bilden med `fetch` och bygga en fil i JavaScript (blob) — fungerar också,
+men mer kod och kräver ett eget laddningsläge, för samma resultat.
+
+**Mobil (punkt 2 ovan):** download i griden kräver hover, men knappen i modalen fungerar på
+touch — ett möjligt beslut är "på mobil laddar man ner via modalen".
