@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SearchBar } from './SearchBar'
 import styles from './SearchBar.module.css'
 
@@ -60,5 +60,42 @@ describe('SearchBar focus ring', () => {
 
     await user.tab() // return with the keyboard
     expect(getWrapper()).toHaveClass(styles.wrapperFocusRing)
+  })
+
+  // Regression: leaving the page (another app/tab) and coming back made the
+  // browser re-focus the search box on its own — no mouse click before it,
+  // so the ring appeared as if Tab had been pressed. Coming back must leave
+  // the ring exactly as it was before you left, in both directions.
+  describe('when leaving the window and coming back', () => {
+    function leaveAndReturnToWindow() {
+      const searchBox = screen.getByRole('searchbox')
+      const hasFocus = vi.spyOn(document, 'hasFocus')
+      hasFocus.mockReturnValue(false) // the window itself lost focus
+      fireEvent.blur(searchBox)
+      hasFocus.mockReturnValue(true) // back again — browser re-focuses the box
+      fireEvent.focus(searchBox)
+      hasFocus.mockRestore()
+    }
+
+    it('stays hidden if the box was clicked with the mouse', async () => {
+      const user = userEvent.setup()
+      render(<ControlledSearchBar />)
+      await user.click(screen.getByRole('searchbox'))
+
+      leaveAndReturnToWindow()
+
+      expect(getWrapper()).not.toHaveClass(styles.wrapperFocusRing)
+    })
+
+    it('stays visible if the box was reached with the keyboard', async () => {
+      const user = userEvent.setup()
+      render(<ControlledSearchBar />)
+      await user.tab()
+      await user.tab()
+
+      leaveAndReturnToWindow()
+
+      expect(getWrapper()).toHaveClass(styles.wrapperFocusRing)
+    })
   })
 })

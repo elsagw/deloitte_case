@@ -39,8 +39,9 @@
 }
 
 .input:focus-visible {
-  /* The wrapper already shows the ring via :focus-within — showing it
-     again on the input itself would double it up. */
+  /* The wrapper shows the ring (.wrapperFocusRing, keyboard focus only) —
+     the browser's own ring on the input itself would double it up, and
+     would also show on a mouse click. */
   outline: none;
 }
 

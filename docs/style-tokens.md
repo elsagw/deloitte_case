@@ -37,7 +37,11 @@ ha svaret klart:
   **tangentbordsfokus**, inte ett musklick. För textinputs (t.ex. sökrutan) räcker inte ren
   CSS (`:focus-visible`) — webbläsaren visar den oavsett fokusmetod för textfält, bekräftat
   live. Löst med en liten JS-koll i `SearchBar.tsx`: `mousedown` före `focus` = klick, annars
-  tangentbord.
+  tangentbord. **Kantfall lagat 2026-12-01:** lämnade man fönstret och kom tillbaka gav
+  webbläsaren sökrutan fokus igen av sig själv — utan klick innan, så ringen visades som vid
+  Tab. Nu känns det igen (`document.hasFocus()` är falskt när hela fönstret tappar fokus) och
+  ringen lämnas som den var innan man lämnade. Samma princip som W3C:s `:focus-visible`-
+  polyfill. Regressionstest i `SearchBar.test.tsx`.
 
 ## Typografi
 

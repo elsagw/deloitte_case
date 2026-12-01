@@ -20,6 +20,13 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   // before focus means this focus came from a click, not Tab.
   const [showFocusRing, setShowFocusRing] = useState(false)
   const focusedViaPointerRef = useRef(false)
+  // Switching to another app/tab blurs the box, and coming back makes the
+  // browser re-focus it on its own — with no mouse click before it, which
+  // would otherwise read as "keyboard" and show the ring out of nowhere.
+  // So a blur caused by the window losing focus is remembered, and the
+  // focus that follows it keeps the ring exactly as it was before leaving.
+  // (The WICG :focus-visible polyfill handles window switches the same way.)
+  const leftWindowRef = useRef(false)
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.target.value)
@@ -35,11 +42,22 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   }
 
   function handleFocus() {
+    if (leftWindowRef.current) {
+      // Returning to the window — not a new focus, keep the ring as it was.
+      leftWindowRef.current = false
+      return
+    }
     setShowFocusRing(!focusedViaPointerRef.current)
     focusedViaPointerRef.current = false
   }
 
   function handleBlur() {
+    // The whole window lost focus (another app or tab), not focus moving to
+    // something else on the page — leave the ring state untouched.
+    if (!document.hasFocus()) {
+      leftWindowRef.current = true
+      return
+    }
     setShowFocusRing(false)
   }
 
