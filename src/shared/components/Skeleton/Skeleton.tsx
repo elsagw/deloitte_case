@@ -5,7 +5,7 @@ interface SkeletonProps {
 }
 
 // Placeholder boxes shown while the first page of photos is loading
-// (wireframe-spec.md: skeletons, not a spinner — matches the grid shape so
+// (docs/design.md: skeletons, not a spinner — matches the grid shape so
 // there's no layout jump once real photos arrive).
 export function Skeleton({ count = 12 }: SkeletonProps) {
   return (

@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { PhotoModal } from '../features/photo-detail/components/PhotoModal/PhotoModal'
 import { PhotoSearchPage } from '../features/photo-search/PhotoSearchPage'
 
-// The "routed modal" pattern (see docs/wireframe-spec.md and inspiration.md):
+// The "routed modal" pattern (see docs/tech-decisions.md):
 //
 // When a photo is opened *from inside the grid*, the link that opens it passes
 // along the current location as `state.backgroundLocation`. That lets us

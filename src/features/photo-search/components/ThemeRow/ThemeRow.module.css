@@ -42,7 +42,7 @@
    first word back in line with the search bar). Words then slide off the
    actual screen edge, which reads as "this continues" far better than
    stopping at an invisible margin. 699px = the grid's mobile breakpoint
-   (wireframe-spec.md); CSS variables can't be used in media queries. */
+   (docs/design.md); CSS variables can't be used in media queries. */
 @media (max-width: 699px) {
   .row {
     margin-inline: calc(-1 * var(--space-4));

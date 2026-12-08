@@ -1,130 +1,92 @@
-# Tekniska arkitekturbeslut — låst 2026-11-29
+# Tech decisions
 
-Det här är beslut om *hur* vi bygger (bibliotek, mönster), som komplement till `wireframe-spec.md`
-(layout/states) och `style-tokens.md` (visuellt). Dessa är de du ska kunna motivera djupast i
-kodgenomgången, eftersom de direkt svarar mot caset: *"handling long running operations in the
-background"* och *"do you load everything at once or do you paginate?"*.
+How the app is built, and why.
 
-## Paginering: infinite scroll (inte "Ladda fler"-knapp)
+## Load everything or paginate?
 
-**Beslut:** infinite scroll, triggat av en **IntersectionObserver** på en liten "sentinel"-
-komponent längst ner i listan — inte genom att lyssna på `scroll`-eventet och räkna `scrollTop`
-manuellt (den äldre, mindre performanta metoden).
+**Paginate, with infinite scroll.** The Unsplash API already splits results into pages, so
+fetching everything at once would be slow and pointless. The next page loads automatically when
+the grid gets close to the last photos it has (`masonic`'s `useInfiniteLoader`).
 
-**Varför ändrat från tidigare rekommendation (Ladda fler-knapp):** din poäng — infinite scroll
-känns modernare och är det faktiska standardmönstret i produkter som gör exakt det här idag
-(Unsplash själva använder det). Button-varianten var ett försiktigare förstahandsval för att
-hålla koll på rate limit-risken, men det löser vi istället direkt i mekaniken (se nedan) utan
-att offra UX.
+The Unsplash demo key only allows 50 requests per hour, so I keep the number of requests down:
 
-**Hur vi mildrar rate limit-risken ändå (eftersom requests nu sker automatiskt, inte vid klick):**
-- Begär max tillåtna `per_page` (30 för Unsplash) per anrop → färre totala requests för samma
-  mängd bilder
-- Cacha redan hämtade sidor (se data-lager nedan) → scrollar man upp och ner igen görs inga nya
-  anrop
-- Om vi träffar rate limit: visa **Fel-state** (från `style-tokens.md`, skild från "tomt
-  resultat" via ikon/vikt/kant) och **pausa** vidare automatisk hämtning tills användaren själv
-  försöker igen — en appkrasch eller ett tyst fel hade varit sämre än en synlig, ärlig paus.
+- **30 photos per request**, the most the API allows.
+- **Search waits 400 ms** after you stop typing. Typing "cats" makes one request, not four
+  ("c", "ca", "cat", "cats").
+- **Everything fetched is kept for 5 minutes.** Going back to a search you already made, or
+  opening a photo, doesn't make a new request.
+- **If the limit runs out**, a clear error message with a "Try again" button shows up, instead
+  of a crash or an empty page.
 
-## Rendering: virtualiserad masonry-grid
+## Only the photos you can see are on the page
 
-**Beslut:** `masonic` — ett React-bibliotek byggt specifikt för virtualiserade masonry-grids av
-bilder (samma problemtyp som oss: olika bildhöjder, stora listor). Alternativ om det känns för
-"magiskt" att motivera: `@tanstack/react-virtual`, mer lågnivå, kräver att vi själva bygger
-rad-grupperingen för masonry-layouten.
+The grid is **virtualized** (the `masonic` library). Only the cards on screen, plus a small
+margin, actually exist on the page. Scroll past a card and it's removed. Otherwise the page would
+get heavier and heavier the further you scroll.
 
-**Vad virtualisering faktiskt gör, för att kunna förklara det enkelt i rummet:** bara de bildkort
-som är synliga i viewporten (+ en liten marginal) finns som riktiga DOM-noder. Scrollar man förbi
-ett kort tas dess DOM-nod bort och återanvänds för nästa kort som scrollas in — istället för att
-DOM:en växer till tusentals noder efter en lång scroll-session. Samma grundidé som FlashList på
-mobil, fast webbens motsvarighet.
+So the answer to the case's question is really two things: I **fetch** one page at a time, and
+I **render** only what's visible.
 
-**Varför det är värt komplexiteten:** det är bokstavligen caset's egen fråga — "load everything
-at once or paginate?" — och svaret "vi paginerar OCH vi virtualiserar renderingen" är ett starkare,
-mer genomtänkt svar än endera delen för sig. Om tiden blir knapp: en enkel CSS multi-column-grid
-utan virtualisering är en fullt rimlig nedskalning att nämna proaktivt ("detta hade jag förenklat
-om datamängden var mindre eller tiden kortare") — hellre det än en virtualiserad grid som är
-buggig under en live-demo.
+## Fetching data: TanStack Query
 
-## Data-lager: TanStack Query (`useInfiniteQuery`)
+All data from Unsplash goes through TanStack Query (`useInfiniteQuery`). It handles loading,
+errors, retries, caching and fetching the next page. That's what the case calls "long running
+operations in the background", and I don't have to build it myself.
 
-**Beslut:** TanStack Query för all server-state (bilderna), med dess inbyggda
-`useInfiniteQuery`-hook för just detta mönster (sida-för-sida, triggat av scroll).
+No Redux or similar. No state is shared across different parts of the app in a way that would
+need it. The photos live in TanStack Query, and which photo is open lives in the URL.
 
-**Varför, kopplat till `case-brief.md`:** vi har redan motiverat att vi INTE vill ha
-Redux/Zustand eftersom inget state är delat på ett sätt som motiverar det — TanStack Query
-hanterar cache, refetch, loading/error-states och paginering åt oss deklarativt, vilket är
-precis den typen av "best practice för long-running operations" caset efterfrågar, utan att vi
-behöver bygga det själva (och utan att det är en global state manager i Redux-bemärkelse — det är
-specifikt en server-state-cache).
+## Opening a photo: a modal with its own URL
 
-## Sammanfattning av hela kedjan (bra att kunna rita på en whiteboard)
+Clicking a photo opens it on top of the grid, but the URL changes to `/photos/<id>`. That means:
 
-```
-Scroll → sentinel-element synligt (IntersectionObserver)
-       → useInfiniteQuery hämtar nästa sida (om inte redan cachad)
-       → masonic lägger till nya items i den virtualiserade listan
-       → endast synliga kort finns som DOM-noder
-```
+- you can share the link, and it works when opened directly
+- the back button closes the photo
+- the grid stays underneath, so you end up exactly where you were when you close it
 
-## CI: GitHub Actions (`.github/workflows/ci.yml`) — tillagt 2026-12-01
+Technically it's the "background location" pattern from React Router's own examples: the grid
+renders with the old location and the photo with the new one.
 
-**Beslut:** en CI-pipeline som vid varje push till `main` och varje pull request kör exakt det
-en granskare annars hade behövt köra för hand: `npm ci` → lint → typkontroll + produktionsbygge
-(`npm run build`) → tester (`npm run test:run`). Ingen CD (automatisk deploy) — se nedan.
+On phones the same thing shows as a full-screen page instead (see `design.md`). It's still the
+same route, just different CSS, so you don't lose your place in the grid.
 
-**Varför, enkelt förklarat:** "det funkar på min dator" är inget bevis. CI kör kontrollerna på
-en ren maskin utan min lokala `.env`, mina globala paket eller filer jag glömt committa. Grönt
-= vem som helst kan klona repot och få samma resultat. Rött = felet syns direkt vid commiten
-som orsakade det, inte veckor senare.
+## The API key
 
-**Är det best practice?** Ja — det är standard i i princip alla professionella team, och det
-billigaste sättet att göra "best practices" (som caset efterfrågar) synligt och verifierbart
-istället för något jag bara påstår.
+The app talks to Unsplash directly from the browser, so the key is visible in the browser's
+Network tab. In a real app the requests would go through a small server of its own that keeps
+the key secret. The assignment is a front-end app, so I left that out on purpose. It's also why
+the app isn't published anywhere (see `limitations.md`).
 
-**Medvetna detaljval (bra att kunna förklara):**
-- `npm ci`, inte `npm install` — installerar exakt låsfilens versioner, reproducerbart bygge.
-- `permissions: contents: read` — minsta möjliga behörighet (least privilege); workflowen kan
-  inte skriva till repot även om ett steg skulle bli komprometterat.
-- `concurrency` + `cancel-in-progress` — en ny push avbryter föregående körning; bara senaste
-  commitens resultat är intressant, och det sparar körtid.
-- Ett jobb med steg i följd, inte flera parallella jobb — appen är liten (hela körningen tar
-  under en minut), så uppdelning hade gett komplexitet utan märkbar tidsvinst.
-- Ingen Unsplash-nyckel i CI — testerna mockar nätverket, de ska aldrig träffa riktiga API:et
-  (50 req/h, och tester som beror på en extern tjänst blir instabila).
+## Tests
 
-**Varför ingen CD (automatisk publicering):** en publik deploy skulle lägga API-nyckeln i en
-publik bundle, och krocka med argumentet i `case-brief.md` att appen aldrig publiceras
-(Unsplashs API-villkor). I produktion: deploy bakom en BFF/proxy som håller nyckeln server-side.
+The focus is on **integration tests**: a whole page with real components, where only the network
+is faked. They show that the pieces work together, the same way a user uses the app. Unit tests
+are only for logic with lots of edge cases (the API client and the debounce).
 
-## Teststrategi — låst 2026-12-01
+**What gets a test:** would I notice the bug right away just by clicking around? Then no test.
+Otherwise, yes. That's why there are tests for things like the rate limit, being offline, the
+last page, "cats" making only one request, and the focus ring, but not for a photo opening when
+you click it.
 
-**Princip (Testing Trophy, Kent C. Dodds — best practice för frontend):** tyngdpunkten på
-**integrationstester** — en hel sida med riktiga komponenter och hooks, bara nätverket fejkat.
-De ger mest trygghet per test, eftersom de bevisar att delarna fungerar *tillsammans*, på samma
-sätt som en användare använder appen. Enhetstester bara för ren logik med många kantfall
-(API-klienten, debounce).
+**What's faked:**
 
-**Tumregel för vad som får ett test:** *skulle jag märka felet direkt genom att klicka runt i
-appen?* Ja → lågt värde, inget test. Nej → testa. Därför testas t.ex. rate limit, offline,
-sista sidan, att "cats" ger *ett* anrop (syns bara i Network-fliken) och fokusringen (syns
-bara med tangentbord) — men inte att en bild öppnas vid klick.
+- **The network.** Tests should never call the real Unsplash. There's the 50-request limit,
+  and a test that depends on an outside service can break for reasons that have nothing to do
+  with the code.
+- **The masonry grid** in the page tests. It measures real layout, which the test environment
+  (jsdom) can't do. The page tests are about the data flow, so the grid is swapped for a plain
+  list.
 
-**Testa beteende, inte implementation:** tester hittar element som en användare gör (roll,
-synlig text, `aria-pressed`), och anropar bara publika funktioner. Koden kan skrivas om fritt
-utan att testerna behöver ändras, så länge beteendet är detsamma.
+To check that the tests actually catch bugs, I added bugs on purpose (like removing the
+debounce). Every bug turned at least one test red.
 
-**Vad som fejkas, och varför:**
-- **Nätverket** (`fetch`) — testerna får aldrig anropa riktiga Unsplash: 50 req/h, och ett test
-  som beror på en extern tjänst kan fallera av skäl som inte har med vår kod att göra. Gjort med
-  en liten fejk-`fetch` istället för biblioteket MSW (vanligt i större projekt) — appen har tre
-  endpoints, så ett extra beroende hade gett mer att förklara utan motsvarande vinst.
-- **Masonry-griden** (i sidtesterna) — masonic mäter riktig layout (`ResizeObserver`), som
-  testmiljön (jsdom) saknar. Sidtesterna handlar om dataflödet, inte layouten, så griden byts
-  mot en enkel lista. Griden själv hör hemma i ett E2E-test i en riktig webbläsare (Playwright)
-  — ej gjort, medvetet scope-cut.
+## CI
 
-**Verifiering att testerna faktiskt fungerar:** efter varje omgång lades buggar in med flit
-(t.ex. debounce borttagen, felruta som aldrig visas) — varje bugg fick minst ett test att bli
-rött. Ett test man aldrig sett bli rött vet man inte om det testar något (manuell "mutation
-testing").
+GitHub Actions runs lint, type-check, build and tests on every push and pull request
+(`.github/workflows/ci.yml`). That way you know the code works on a clean machine, not just on
+mine.
+
+- `npm ci` instead of `npm install`, so the exact same versions get installed every time.
+- The workflow can only read the repo, not write to it (`permissions: contents: read`).
+- A new push cancels the previous run, since only the latest one matters.
+- No Unsplash key is needed in CI, because the tests fake the network.

@@ -13,7 +13,7 @@ const MESSAGES: Record<UnsplashApiErrorKind, string> = {
 }
 
 // Distinguished from EmptyState by icon shape, border weight, and font
-// weight — never color (style-tokens.md: no accent color anywhere).
+// weight — never color (docs/design.md: no accent color anywhere).
 export function ErrorState({ kind, onRetry }: ErrorStateProps) {
   return (
     <div className={styles.box} role="alert">

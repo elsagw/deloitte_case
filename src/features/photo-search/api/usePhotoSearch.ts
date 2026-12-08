@@ -11,7 +11,7 @@ interface UsePhotoSearchOptions {
   enabled?: boolean
 }
 
-// One hook for both states the start page can be in (wireframe-spec.md):
+// One hook for both states the start page can be in (docs/design.md):
 // an empty query shows the trending feed, a real query searches. Unifying
 // them here means the grid we build next only ever deals with "a list of
 // photos, plus a way to load more" — never which endpoint produced it.

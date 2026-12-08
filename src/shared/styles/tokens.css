@@ -1,12 +1,12 @@
 /*
- * Design tokens — direct translation of docs/style-tokens.md.
+ * Design tokens — direct translation of docs/design.md.
  * Change a value here, it changes everywhere. Nothing below should ever
  * hardcode a hex color, font size, or spacing value directly — reference
  * these variables instead.
  */
 
 :root {
-  /* Color — grayscale only, by deliberate choice (see style-tokens.md).
+  /* Color — grayscale only, by deliberate choice (see docs/design.md).
      The photographs supply all the color; the UI stays quiet. */
   --color-text: #121212;
   --color-text-secondary: #6b6b6b;
@@ -54,7 +54,7 @@
   --focus-ring: 2px solid var(--color-text);
   --focus-ring-offset: 2px;
 
-  /* Grid breakpoints, matching wireframe-spec.md */
+  /* Grid breakpoints, matching docs/design.md */
   --breakpoint-tablet: 700px;
   --breakpoint-desktop: 1200px;
   --grid-gutter: var(--space-3);

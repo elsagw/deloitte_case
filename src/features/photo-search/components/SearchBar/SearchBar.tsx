@@ -7,7 +7,7 @@ interface SearchBarProps {
   onChange: (value: string) => void
 }
 
-// The rounded search input from wireframe-spec.md / inspiration.md: pill
+// The rounded search input from docs/design.md: pill
 // shape, magnifying-glass icon, "Search for images" placeholder. A plain
 // controlled input — debouncing is usePhotoSearch's job, not this
 // component's, which keeps SearchBar trivial to test in isolation.

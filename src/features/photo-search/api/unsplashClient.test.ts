@@ -49,7 +49,7 @@ describe('unsplashClient — access key', () => {
   })
 })
 
-// The core of the "error vs. empty result" distinction (case-brief.md): each
+// The core of the "error vs. empty result" distinction (docs/design.md): each
 // failure must map to the right kind, because ErrorState picks its message
 // from it — a wrong kind means telling the user the wrong thing.
 describe('unsplashClient — error mapping', () => {

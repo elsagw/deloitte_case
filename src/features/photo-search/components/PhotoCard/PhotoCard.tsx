@@ -22,7 +22,7 @@ interface PhotoCardProps {
 // not a flash of text on every pass of the mouse.
 const CAPTION_DWELL_MS = 2500
 
-// The hover-state bundle from inspiration.md: cursor becomes "zoom-in"
+// The hover-state bundle from docs/design.md: cursor becomes "zoom-in"
 // immediately (plain CSS), the shadowed overlay and download button fade in
 // immediately (plain CSS) — but the caption itself only appears after a
 // dwell delay, and only once the visitor has actually clicked somewhere on

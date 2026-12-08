@@ -99,7 +99,7 @@ describe('PhotoSearchPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  // Deliberate design (wireframe-spec.md): a topic sets the real search query
+  // Deliberate design (docs/design.md): a topic sets the real search query
   // but is NOT written into the search box — the underline is the only marker.
   it('clicking a topic searches for it without writing it into the search box', async () => {
     const user = userEvent.setup()

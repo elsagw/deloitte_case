@@ -140,7 +140,7 @@ export function downloadPhoto(photo: UnsplashPhoto): void {
   link.remove()
 }
 
-// Used for the trending start view (wireframe-spec.md point 1) when there's
+// Used for the trending start view (docs/design.md) when there's
 // no search query yet — ordered by popularity so the grid never feels random.
 export async function listPhotos(page: number): Promise<PhotoPage> {
   const response = await request('/photos', {

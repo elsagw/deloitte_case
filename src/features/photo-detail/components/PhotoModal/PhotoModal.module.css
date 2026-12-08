@@ -12,7 +12,7 @@
 }
 
 /* A fixed size, deliberately not sized to each photo's own aspect ratio —
-   same as unsplash.com's own modal (see inspiration.md): the white surface
+   same as unsplash.com's own modal (see docs/design.md): the white surface
    is always the same shape, photos fit *within* it (letterboxed if their
    proportions don't match), rather than the modal resizing per photo. */
 .surface {
@@ -23,7 +23,7 @@
   height: min(640px, 85vh);
   background: var(--color-bg);
   /* The modal surface is UI chrome, not photo content — rounded, per the
-     style-tokens.md corner rule (content stays sharp; only the photo
+     docs/design.md corner rule (content stays sharp; only the photo
      itself, below, keeps its own sharp edges). */
   border-radius: var(--radius-chrome-panel);
   padding: var(--space-2);
@@ -112,7 +112,7 @@
 }
 
 /* Close button and arrows sit outside .surface, in the dark surround —
-   per wireframe-spec.md: the chrome for leaving/navigating never sits on
+   per docs/design.md: the chrome for leaving/navigating never sits on
    top of the photo itself. The close button is in .header in the DOM (so
    it can join the header's flow on mobile, below), but position: fixed
    places it relative to the viewport, out in the surround, on desktop. */
@@ -185,7 +185,7 @@
 }
 
 /* Mobile (<700px, the same breakpoint as the grid's 1-column layout in
-   wireframe-spec.md — a literal, because CSS variables can't be used in
+   docs/design.md — a literal, because CSS variables can't be used in
    media queries). Same route, same component — only the presentation
    changes: a full-screen page instead of a floating box, because there's
    no room for a dark surround (and arrows in it) on a phone.

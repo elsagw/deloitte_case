@@ -11,7 +11,7 @@ interface PhotoGridProps {
   query: string
 }
 
-// columnWidth/columnGutter approximate the breakpoints in wireframe-spec.md
+// columnWidth/columnGutter approximate the breakpoints in docs/design.md
 // (4 columns desktop / 2 tablet / 1 mobile) without literal media queries —
 // masonic fits as many columns of at least this width as the container
 // allows, which lands close to those numbers at the documented breakpoints.

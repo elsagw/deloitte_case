@@ -82,7 +82,7 @@ export function PhotoModal() {
   }, [nextPhoto, prevPhoto, hasBackground])
 
   // Moves focus into the modal on open — a basic, not a complete, a11y pass
-  // (no full focus trap; see docs/stretch-goals.md).
+  // (no full focus trap; see docs/limitations.md).
   useEffect(() => {
     closeButtonRef.current?.focus()
   }, [])
