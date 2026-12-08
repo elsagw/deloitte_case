@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import styles from './ThemeRow.module.css'
 
 interface ThemeRowProps {
@@ -39,9 +40,46 @@ const TOPICS: Topic[] = [
 // special-casing for "came from a topic" vs. "came from typing".
 export function ThemeRow({ query, onSelect }: ThemeRowProps) {
   const normalizedQuery = query.trim().toLowerCase()
+  const rowRef = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ moreLeft: false, moreRight: false })
+
+  // The row scrolls sideways on narrow screens, with the scrollbar hidden —
+  // so the only visible hint that there's more is a faded edge, and only on
+  // the side(s) where there actually IS more (CSS: the mask in
+  // ThemeRow.module.css). Re-checked on scroll and on window resize; when
+  // everything fits (e.g. on desktop) neither edge fades.
+  useEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+
+    function updateEdges() {
+      if (!row) return
+      // 1px tolerance: scroll positions can be fractional on high-DPI screens.
+      const moreLeft = row.scrollLeft > 1
+      const moreRight = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
+      // Same values → React skips the re-render, so scrolling doesn't
+      // re-render on every pixel, only when an edge actually flips.
+      setEdges((prev) =>
+        prev.moreLeft === moreLeft && prev.moreRight === moreRight ? prev : { moreLeft, moreRight },
+      )
+    }
+
+    updateEdges()
+    row.addEventListener('scroll', updateEdges, { passive: true })
+    window.addEventListener('resize', updateEdges)
+    return () => {
+      row.removeEventListener('scroll', updateEdges)
+      window.removeEventListener('resize', updateEdges)
+    }
+  }, [])
 
   return (
-    <div className={styles.row}>
+    <div
+      ref={rowRef}
+      className={styles.row}
+      data-more-left={edges.moreLeft || undefined}
+      data-more-right={edges.moreRight || undefined}
+    >
       {TOPICS.map((topic) => {
         const isActive = topic.value === null ? normalizedQuery === '' : topic.value.toLowerCase() === normalizedQuery
         return (

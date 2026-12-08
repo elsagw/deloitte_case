@@ -39,6 +39,12 @@ approximation hade gjort.
     sökrutan istället avaktiveras det valda temat (och vice versa).
   - Återanvänder hela den befintliga sökvägen (samma `usePhotoSearch`, samma cache-nyckel) —
     ingen separat "topic"-logik eller eget API-anrop.
+  - **Scrollbar på smala skärmar, med tonade kanter:** scrollbaren är dold, så kanten tonas
+    ut på den sida där det finns fler ord (båda sidor när man är mitt i raden, ingen alls när
+    allt får plats). Utan det slutade raden tvärt mitt i ett ord och såg trasig ut istället
+    för scrollbar. Toningen gör orden genomskinliga (`mask-image`), inte grå — ingen ny färg
+    i paletten. På mobil går raden dessutom ut till skärmkanten, så orden försvinner utanför
+    skärmen istället för vid en osynlig marginal — samma mönster som t.ex. YouTubes förslagsrad.
 - **Bildkort i griden: raka hörn, inte rundade.** Gäller all interaktiv UI (sökruta, knappar,
   modal) är rundad — se uppdaterad hörn-regel i `style-tokens.md`: innehåll rakt, chrome runt.
 - **Hover på ett bildkort:**

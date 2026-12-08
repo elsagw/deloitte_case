@@ -11,6 +11,45 @@
   display: none;
 }
 
+/* Edge fade: with the scrollbar hidden, a word that fades out at the edge
+   is the signal that the row continues — the same pattern as e.g. YouTube's
+   chip row. A mask (not a gray overlay) fades the words themselves to
+   transparent, so it works on any background and adds no new gray to the
+   palette. Each side only fades while there's more to scroll to on that
+   side (data-more-left/right, set in ThemeRow.tsx). */
+.row {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent
+  );
+}
+
+.row[data-more-left] {
+  --fade-left: var(--space-6);
+}
+
+.row[data-more-right] {
+  --fade-right: var(--space-6);
+}
+
+/* On a phone the row runs all the way to the screen edges (negative margin
+   cancels the page's 24px side padding, the row's own padding puts the
+   first word back in line with the search bar). Words then slide off the
+   actual screen edge, which reads as "this continues" far better than
+   stopping at an invisible margin. 699px = the grid's mobile breakpoint
+   (wireframe-spec.md); CSS variables can't be used in media queries. */
+@media (max-width: 699px) {
+  .row {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+
 .topic {
   flex-shrink: 0;
   padding: var(--space-1) 0;
