@@ -119,6 +119,17 @@
   }
 }
 
+/* Touch screens have no real hover, so the hover-revealed button above
+   would be unreachable — show it permanently there instead. (hover: none
+   is about the input device, not the screen size: a touch tablet needs
+   this too, a narrow desktop window doesn't.) */
+@media (hover: none) {
+  .download {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .download {

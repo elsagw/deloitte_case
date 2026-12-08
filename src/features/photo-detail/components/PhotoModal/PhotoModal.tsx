@@ -109,21 +109,47 @@ export function PhotoModal() {
         aria-label={photo?.alt_description ?? photo?.description ?? 'Photo'}
         onClick={(event) => event.stopPropagation()}
       >
-        {photo && (
-          <div className={styles.header}>
-            <a
-              href={photo.user.links.html}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.photographer}
-            >
-              {photo.user.name}
-            </a>
-            <button type="button" className={styles.downloadButton} onClick={handleDownload}>
-              Download
-            </button>
-          </div>
-        )}
+        {/* The header always renders (not only once the photo has loaded) —
+            the close button lives here, and must be reachable while loading
+            or on error too. On desktop the close button is position: fixed
+            out in the dark surround; on mobile it sits in the header's own
+            flow as a "back" arrow (see PhotoModal.module.css). */}
+        <div className={styles.header}>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className={styles.close}
+            aria-label="Close"
+            onClick={(event) => {
+              event.stopPropagation()
+              handleClose()
+            }}
+          >
+            {/* Both icons are always in the DOM; CSS shows exactly one per
+                screen size — ✕ on desktop, ← on mobile, same button. */}
+            <svg className={styles.closeIcon} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <ChevronIcon direction="left" className={styles.backIcon} />
+          </button>
+
+          {photo && (
+            <>
+              <a
+                href={photo.user.links.html}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.photographer}
+              >
+                {photo.user.name}
+              </a>
+              <button type="button" className={styles.downloadButton} onClick={handleDownload}>
+                Download
+              </button>
+            </>
+          )}
+        </div>
 
         {isLoading && (
           <div className={styles.loadingBox}>
@@ -161,30 +187,14 @@ export function PhotoModal() {
           <ChevronIcon direction="right" />
         </button>
       )}
-
-      <button
-        ref={closeButtonRef}
-        type="button"
-        className={styles.close}
-        aria-label="Close"
-        onClick={(event) => {
-          event.stopPropagation()
-          handleClose()
-        }}
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </button>
     </div>
   )
 }
 
-function ChevronIcon({ direction }: { direction: 'left' | 'right' }) {
+function ChevronIcon({ direction, className }: { direction: 'left' | 'right'; className?: string }) {
   const d = direction === 'left' ? 'M15 5 L7 12 L15 19' : 'M9 5 L17 12 L9 19'
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )

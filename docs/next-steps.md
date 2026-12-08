@@ -48,14 +48,14 @@ Just nu finns bara **ett** smoke-test (`src/app/App.test.tsx`). Caset efterfråg
       hämtar bilden, stäng från direktlänk → startsidan, okänd bild → felruta med retry.
       Medvetet *inte* testat: klick utanför stänger (syns direkt när man klickar runt).
 
-## 2. Mobil/touch — olöst just nu
+## 2. Mobil/touch — löst (2026-12-08)
 
-Hela hover-interaktionen (download-knapp, bildtext) bygger på musrörelse. På en touch-skärm
-finns ingen riktig `:hover` — download-knappen går i praktiken inte att nå. Inte testat eller
-beslutat än. Två alternativ:
-- [ ] Lös det (t.ex. visa download-knappen alltid på touch-enheter), **eller**
-- [ ] Flagga det medvetet som en känd begränsning i presentationen — men just nu är det
-      varken löst eller dokumenterat, så ett beslut behövs oavsett.
+- [x] **Download-knappen på bildkorten** visas alltid på touch-skärmar (`@media (hover: none)`)
+      — där finns ingen riktig hover, så knappen gick inte att nå. Media queryn frågar efter
+      *inmatningen* (finns det en muspekare?), inte skärmstorleken: en surfplatta behöver det
+      också, ett smalt datorfönster gör det inte.
+- [x] **Modalen på telefon** visas som en helskärmssida med ← tillbaka, utan pilar. Detaljer
+      och motivering i `wireframe-spec.md` ("Modal på mobil").
 
 ## 3. Tangentbordsnavigering + fokus i modalen
 

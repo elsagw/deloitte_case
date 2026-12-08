@@ -34,12 +34,15 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-2) var(--space-3);
 }
 
 .photographer {
+  /* Pushes Download to the far right. (Not justify-content: space-between
+     on .header — on mobile the close button is a third flex item, and
+     space-between would strand the name in the middle.) */
+  margin-right: auto;
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
@@ -49,20 +52,28 @@
   text-decoration: underline;
 }
 
+/* Light, not black: a quiet secondary action next to the photo, so the
+   photo stays the loudest thing on screen. Only existing grayscale tokens —
+   --color-text-secondary on --color-bg is ~5.1:1 contrast, above the
+   WCAG AA minimum of 4.5:1 for normal-size text. */
 .downloadButton {
   padding: var(--space-1) var(--space-3);
-  background: var(--color-text);
-  color: var(--color-bg);
-  border: none;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: var(--border-width-default) solid var(--color-border);
   border-radius: var(--radius-chrome-pill);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .downloadButton:hover {
-  opacity: 0.85;
+  color: var(--color-text);
+  border-color: var(--color-text);
 }
 
 /* Fills whatever space is left under .header, in the fixed-size .surface —
@@ -94,9 +105,11 @@
   justify-content: center;
 }
 
-/* Close button and arrows live outside .surface, directly on .backdrop —
-   per wireframe-spec.md: the chrome for leaving/navigating sits in the
-   dark surround, never on top of the photo itself. */
+/* Close button and arrows sit outside .surface, in the dark surround —
+   per wireframe-spec.md: the chrome for leaving/navigating never sits on
+   top of the photo itself. The close button is in .header in the DOM (so
+   it can join the header's flow on mobile, below), but position: fixed
+   places it relative to the viewport, out in the surround, on desktop. */
 .close {
   position: fixed;
   top: var(--space-3);
@@ -120,6 +133,10 @@
 .close svg {
   width: 22px;
   height: 22px;
+}
+
+.backIcon {
+  display: none;
 }
 
 .arrow {
@@ -153,4 +170,72 @@
 
 .arrowRight {
   right: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadButton {
+    transition: none;
+  }
+}
+
+/* Mobile (<700px, the same breakpoint as the grid's 1-column layout in
+   wireframe-spec.md — a literal, because CSS variables can't be used in
+   media queries). Same route, same component — only the presentation
+   changes: a full-screen page instead of a floating box, because there's
+   no room for a dark surround (and arrows in it) on a phone.
+
+   Deliberately still the routed overlay, not a real separate page: the
+   grid stays mounted underneath, so "back" lands exactly where you were
+   in the infinite scroll instead of rebuilding the grid from the top. */
+@media (max-width: 699px) {
+  .backdrop {
+    background: var(--color-bg);
+    cursor: default;
+  }
+
+  .surface {
+    width: 100%;
+    height: 100vh; /* fallback for browsers without dvh */
+    /* dvh = the *visible* height on mobile, excluding the browser's own
+       address bar — 100vh would push the bottom of the photo under it. */
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .header {
+    padding: var(--space-1) 0 var(--space-2);
+    gap: var(--space-2);
+  }
+
+  /* Back in the header's own flow, top-left, dark on the white page —
+     where a phone user expects "back" to be. */
+  .close {
+    position: static;
+    flex-shrink: 0;
+    color: var(--color-text);
+  }
+
+  .close:hover {
+    background: transparent;
+  }
+
+  .closeIcon {
+    display: none;
+  }
+
+  .backIcon {
+    display: block;
+  }
+
+  /* No prev/next on mobile: you go back to the grid and pick another
+     photo. (The keyboard arrows still work — harmless where there is one.) */
+  .arrow {
+    display: none;
+  }
+
+  /* Photo sits right under the header like on a page, instead of being
+     vertically centered with white gaps above and below it. */
+  .imageWrapper {
+    align-items: flex-start;
+  }
 }

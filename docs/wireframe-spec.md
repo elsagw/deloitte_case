@@ -62,6 +62,36 @@ approximation hade gjort.
   av "+"-pekaren i griden: "+" = zooma in/öppna, "−" = zooma ut/stäng.
 - URL ändras ändå (`/photos/<id>`) — modalen är fullt routbar (se `inspiration.md`).
 
+### Modal på mobil (<700px)
+
+Samma URL och samma komponent, men visas som en **helskärmssida** istället för en svävande
+ruta — på en telefon finns ingen plats för en mörk ram runt bilden, och pilarna/krysset som
+ligger i den ramen hamnade ovanpå den vita ytan (vitt på vitt, syntes knappt).
+
+- Vit bakgrund över hela skärmen, inga rundade hörn.
+- Överst en rad: **← tillbaka** till vänster, fotografens namn, **Download** till höger.
+- **Ingen föregående/nästa** — man går tillbaka till griden och väljer en ny bild.
+- Bilden ligger direkt under raden (inte vertikalt centrerad med vita glipor).
+- Höjden är `100dvh` (den *synliga* höjden), inte `100vh` — annars hamnar bildens nederkant
+  bakom webbläsarens adressfält på iPhone.
+
+**Varför inte en riktig separat sida** (som det kan se ut som på unsplash.com i telefonen):
+med en riktig sida plockas griden bort när man öppnar en bild, och byggs upp från toppen när
+man går tillbaka — man tappar sin plats i infinite scroll-listan. Med det routade
+modal-mönstret ligger griden kvar under, så tillbaka landar exakt där man var. För användaren
+ser det ut som en ny sida; tekniskt är det samma route, och bara CSS (en media query)
+bestämmer hur den visas. Samma mönster som t.ex. Instagram och Pinterest på webben.
+
+**Brytpunkt på bredd, inte på touch:** problemet är utrymme, inte inmatning — en surfplatta
+med touch har plats för den vanliga modalen.
+
+### Download-knappen i modalen
+
+Ljus, inte svart: ljus bakgrund, tunn grå kant, grå text ("Download", ingen ikon); mörknar
+vid hover. En tyst sekundär handling bredvid bilden — bilden ska vara det starkaste på
+skärmen. Bara befintliga grå tokens; den grå texten har kontrast ~5,1:1 mot bakgrunden, över
+WCAG AA-kravet på 4,5:1.
+
 **Inte med i grundversionen:** sticky header + relaterade bilder vid scroll i modalen — flyttat
 till `stretch-goals.md` tillsammans med andra idéer för efter att grunden är klar.
 
