@@ -1,6 +1,9 @@
 .row {
   display: flex;
-  gap: var(--space-4);
+  /* No gap: the space between words is padding *inside* each button
+     (.topic below), so the buttons touch and the mouse is always over one.
+     With an empty gap, moving between words flickered pointer → arrow →
+     pointer and felt laggy. */
   overflow-x: auto;
   /* So the row can scroll sideways on a narrow viewport instead of wrapping
      into a second line or forcing the page wider. */
@@ -52,16 +55,35 @@
 
 .topic {
   flex-shrink: 0;
-  padding: var(--space-1) 0;
+  /* 12px each side = the same 24px between words as before, but now
+     clickable; taller hit area too, so the mouse doesn't slip off above
+     or below the text. */
+  padding: var(--space-2) calc(var(--space-4) / 2);
   background: none;
   border: none;
-  /* Reserved even when inactive, so the active underline doesn't shift
-     the row's height when it appears. */
-  border-bottom: 2px solid transparent;
   color: var(--color-text-secondary);
   font-family: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
+}
+
+/* First/last word stay aligned with the search bar's edge. */
+.topic:first-child {
+  padding-left: 0;
+}
+
+.topic:last-child {
+  padding-right: 0;
+}
+
+/* The underline lives on the text, not the button — otherwise it would
+   stretch across the button's padding, wider than the word. */
+.label {
+  display: block;
+  padding-bottom: var(--space-1);
+  /* Reserved even when inactive, so the active underline doesn't shift
+     the row's height when it appears. */
+  border-bottom: 2px solid transparent;
 }
 
 .topic:hover {
@@ -71,5 +93,8 @@
 .topicActive {
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
+}
+
+.topicActive .label {
   border-bottom-color: var(--color-text);
 }

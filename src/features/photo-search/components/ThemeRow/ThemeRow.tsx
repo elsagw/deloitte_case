@@ -90,7 +90,7 @@ export function ThemeRow({ query, onSelect }: ThemeRowProps) {
             aria-pressed={isActive}
             onClick={() => onSelect(topic.value)}
           >
-            {topic.label}
+            <span className={styles.label}>{topic.label}</span>
           </button>
         )
       })}

@@ -2,13 +2,21 @@
 
 A React app for searching and browsing photos from the Unsplash API.
 
-[gif när du söker på en bild]
+**Search and infinite scroll**
 
-[gif när du öppnar en bild]
+![Searching for photos and scrolling as more load](./docs/media/search.gif)
 
-[gif när det inte blir några träffar]
+**Opening a photo and flipping through**
 
-[gif på telefon]
+![Opening a photo, stepping to the next and previous one, and closing it](./docs/media/flip.gif)
+
+**No results and errors**
+
+![The calm no-results message and the error state with a Try again button](./docs/media/error.gif)
+
+**On a phone**
+
+![The phone layout: scrolling the topic row and opening a photo full screen](./docs/media/phone.gif)
 
 ## Getting started
 

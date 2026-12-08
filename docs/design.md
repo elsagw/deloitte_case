@@ -71,6 +71,9 @@ and Textures. The selected word gets a line under it.
 - Clicking a topic searches for it, but the word isn't typed into the search bar. The line is
   the only thing that shows what's selected. Typing something yourself removes the line.
 - It uses the same search as typing. There's no separate code for topics.
+- The space between the words is part of the buttons, so the buttons touch. The mouse is
+  always over a button, instead of the cursor flickering between pointer and arrow in the
+  gaps.
 - **On narrow screens** the row scrolls sideways. The scrollbar is hidden, so the edge fades out
   on the side where there are more words. Without that, the row stopped mid-word and looked
   broken. On phones the row runs all the way to the screen edge.
