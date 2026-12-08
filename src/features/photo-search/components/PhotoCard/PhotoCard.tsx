@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { UnsplashPhoto } from '../../api/types'
 import { downloadPhoto } from '../../api/unsplashClient'
 import styles from './PhotoCard.module.css'
+import { DownloadIcon } from '../../../../shared/components/DownloadIcon/DownloadIcon'
 
 interface PhotoCardProps {
   photo: UnsplashPhoto
@@ -105,15 +106,7 @@ export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps
           onClick={handleDownload}
           aria-label={`Download photo by ${photo.user.name}`}
         >
-          <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <DownloadIcon className={styles.downloadIcon} />
         </button>
       </div>
 

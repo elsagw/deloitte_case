@@ -3,6 +3,7 @@ import type { Location } from 'react-router-dom'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState'
 import { ErrorState } from '../../../../shared/components/ErrorState/ErrorState'
+import { DownloadIcon } from '../../../../shared/components/DownloadIcon/DownloadIcon'
 import { Skeleton } from '../../../../shared/components/Skeleton/Skeleton'
 import type { UnsplashPhoto } from '../../../photo-search/api/types'
 import { UnsplashApiError, downloadPhoto } from '../../../photo-search/api/unsplashClient'
@@ -144,8 +145,17 @@ export function PhotoModal() {
               >
                 {photo.user.name}
               </a>
-              <button type="button" className={styles.downloadButton} onClick={handleDownload}>
-                Download
+              {/* Text on desktop, the grid's download icon on mobile (CSS
+                  picks one). aria-label keeps the accessible name "Download"
+                  either way, also when the text is hidden. */}
+              <button
+                type="button"
+                className={styles.downloadButton}
+                aria-label="Download"
+                onClick={handleDownload}
+              >
+                <span className={styles.downloadLabel}>Download</span>
+                <DownloadIcon className={styles.downloadIcon} />
               </button>
             </>
           )}

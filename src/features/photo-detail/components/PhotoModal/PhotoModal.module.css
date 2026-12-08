@@ -76,6 +76,12 @@
   border-color: var(--color-text);
 }
 
+.downloadIcon {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
 /* Fills whatever space is left under .header, in the fixed-size .surface —
    object-fit: contain does the letterboxing when a photo's own aspect
    ratio doesn't match the frame. */
@@ -221,6 +227,29 @@
 
   .closeIcon {
     display: none;
+  }
+
+  /* The same icon as the grid's photo cards, in the same 36px round
+     button — one consistent download symbol on the phone. Keeps the thin
+     border: unlike on a photo, a light button on the white page would
+     otherwise disappear. */
+  .downloadButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--color-text);
+  }
+
+  .downloadLabel {
+    display: none;
+  }
+
+  .downloadIcon {
+    display: block;
   }
 
   .backIcon {

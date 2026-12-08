@@ -69,7 +69,9 @@ ruta — på en telefon finns ingen plats för en mörk ram runt bilden, och pil
 ligger i den ramen hamnade ovanpå den vita ytan (vitt på vitt, syntes knappt).
 
 - Vit bakgrund över hela skärmen, inga rundade hörn.
-- Överst en rad: **← tillbaka** till vänster, fotografens namn, **Download** till höger.
+- Överst en rad: **← tillbaka** till vänster, fotografens namn, och till höger en rund
+  download-knapp med **samma ikon som bildkorten i griden** (istället för texten
+  "Download") — en och samma nedladdningssymbol överallt på telefonen.
 - **Ingen föregående/nästa** — man går tillbaka till griden och väljer en ny bild.
 - Bilden ligger direkt under raden (inte vertikalt centrerad med vita glipor).
 - Höjden är `100dvh` (den *synliga* höjden), inte `100vh` — annars hamnar bildens nederkant
@@ -87,8 +89,8 @@ med touch har plats för den vanliga modalen.
 
 ### Download-knappen i modalen
 
-Ljus, inte svart: ljus bakgrund, tunn grå kant, grå text ("Download", ingen ikon); mörknar
-vid hover. En tyst sekundär handling bredvid bilden — bilden ska vara det starkaste på
+Ljus, inte svart: ljus bakgrund, tunn grå kant, grå text ("Download") på dator; mörknar
+vid hover. På mobil blir den ikonen ovan. En tyst sekundär handling bredvid bilden — bilden ska vara det starkaste på
 skärmen. Bara befintliga grå tokens; den grå texten har kontrast ~5,1:1 mot bakgrunden, över
 WCAG AA-kravet på 4,5:1.
 
