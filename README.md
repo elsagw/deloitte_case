@@ -1,4 +1,4 @@
-# Unsplash browser — Deloitte case
+# Photo Search
 
 A React + TypeScript app for browsing and searching Unsplash photos. Background, requirements,
 and every design/architecture decision (with reasoning) live in [`docs/`](./docs):

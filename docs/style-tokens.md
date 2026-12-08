@@ -77,3 +77,12 @@ samma radie på bokstavligen alla element oavsett roll, vi delar upp dem i två 
   som färg annars hade gjort. Vi har explicit specat hur det löses ovan — det är inte en lucka.
 - Inget andra typsnitt → mindre "editorial-flashig" än en serif-rubrik hade gett, men mer
   konsekvent och enklare att underhålla i kod (ett enda `font-family` i hela appen).
+
+## Namn och ikon
+
+- **Namn: "Photo Search"** — beskriver vad appen gör. Inte "Unsplash" i namnet: Unsplashs
+  API-riktlinjer vill inte att appar heter som eller likt Unsplash, och appen är vår egen.
+- **Ikon (`public/favicon.svg`):** en miniatyr av appens egen masonry-grid — fyra rutor i två
+  kolumner med olika höjd. Följer samma regler som resten: gråskala utan accentfärg, raka
+  hörn som bilderna. Blir ljus i mörkt läge (`prefers-color-scheme` inuti SVG:n) så den syns
+  i en mörk flikrad. Ersätter Vites lila standardlogga, som inte hade med appen att göra.
