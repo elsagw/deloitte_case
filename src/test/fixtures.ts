@@ -10,16 +10,13 @@ export function makePhoto(id: string): UnsplashPhoto {
     alt_description: `photo ${id}`,
     width: 4000,
     height: 3000,
-    color: null,
     // Realistic, non-empty URLs: an empty href/src isn't a real link/image to
     // the accessibility tree, so tests looking things up by role would miss them.
     urls: {
-      raw: `https://images.example/${id}/raw`,
       // Like Unsplash's real URLs, `full` already carries query params.
       full: `https://images.example/${id}/full?ixid=track-${id}&fm=jpg`,
       regular: `https://images.example/${id}/regular`,
       small: `https://images.example/${id}/small`,
-      thumb: `https://images.example/${id}/thumb`,
     },
     links: {
       html: `https://unsplash.example/photos/${id}`,
