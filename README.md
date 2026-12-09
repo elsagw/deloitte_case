@@ -39,6 +39,7 @@ every push.
 
 ## Read more
 
+- [Architecture](./docs/architecture.md): diagrams of how the parts fit together, and where to start reading the code
 - [Tech decisions](./docs/tech-decisions.md): pagination, data fetching, routing, tests and CI
 - [Design](./docs/design.md): how the app looks and behaves, and why
 - [Limitations](./docs/limitations.md): known limitations and what I'd do with more time

@@ -161,6 +161,9 @@ export async function listPhotos(page: number): Promise<PhotoPage> {
 // is never called — this exists for a direct/pasted link to /photos/:id,
 // where there's no list in cache to find the photo in.
 export async function getPhoto(id: string): Promise<UnsplashPhoto> {
-  const response = await request(`/photos/${id}`, {})
+  // encodeURIComponent: the id comes straight from the URL, so it is untrusted.
+  // Without it, an id like "../search/photos" could make the app call a
+  // different Unsplash endpoint (with our key) than the one intended.
+  const response = await request(`/photos/${encodeURIComponent(id)}`, {})
   return (await response.json()) as UnsplashPhoto
 }

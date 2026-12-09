@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makePhoto } from '../../../test/fixtures'
-import { UnsplashApiError, listPhotos, registerDownload, searchPhotos } from './unsplashClient'
+import { UnsplashApiError, getPhoto, listPhotos, registerDownload, searchPhotos } from './unsplashClient'
 
 // Tests go through the client's public functions only (what the rest of the
 // app actually calls) — never its private helpers like hasNextPageLink. That
@@ -168,5 +168,17 @@ describe('registerDownload', () => {
     expect(() => registerDownload('https://api.unsplash.com/photos/abc/download')).not.toThrow()
     // Let the rejected promise settle, so an unswallowed error would surface here.
     await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+})
+
+describe('getPhoto', () => {
+  // The id comes straight from the page URL (/photos/:id), so it's untrusted —
+  // it must stay one path segment and never reach a different endpoint.
+  it('encodes the id so it cannot point the request at another endpoint', async () => {
+    const fetchMock = mockFetchResponse(makePhoto('a'))
+
+    await getPhoto('../search/photos')
+
+    expect(requestedUrl(fetchMock).pathname).toBe('/photos/..%2Fsearch%2Fphotos')
   })
 })
