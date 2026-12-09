@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import type { Location } from 'react-router-dom'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState'
@@ -70,16 +70,27 @@ export function PhotoModal() {
   }
 
   // Esc closes, arrow keys step through the list (when one exists).
+  //
+  // useEffectEvent: the key handler always sees the *latest* nextPhoto,
+  // prevPhoto and handleClose, without being a dependency of the effect
+  // below. So the window listener is added once when the modal opens and
+  // removed when it closes — not torn down and re-added on every step — and
+  // the dependency list stays honest (no lint rule switched off).
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape') handleClose()
+    else if (event.key === 'ArrowRight' && nextPhoto) goTo(nextPhoto)
+    else if (event.key === 'ArrowLeft' && prevPhoto) goTo(prevPhoto)
+  })
+
   useEffect(() => {
+    // Wrapped rather than passing onKeyDown itself: an Effect Event is meant
+    // to be called from inside an effect, not handed to other code.
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') handleClose()
-      else if (event.key === 'ArrowRight' && nextPhoto) goTo(nextPhoto)
-      else if (event.key === 'ArrowLeft' && prevPhoto) goTo(prevPhoto)
+      onKeyDown(event)
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextPhoto, prevPhoto, hasBackground])
+  }, [])
 
   // Moves focus into the modal on open — a basic, not a complete, a11y pass
   // (no full focus trap; see docs/limitations.md).

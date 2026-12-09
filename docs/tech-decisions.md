@@ -90,3 +90,8 @@ mine.
 - The workflow can only read the repo, not write to it (`permissions: contents: read`).
 - A new push cancels the previous run, since only the latest one matters.
 - No Unsplash key is needed in CI, because the tests fake the network.
+- Lint (oxlint) checks the two React hook rules: hooks are always called in the same order
+  (`rules-of-hooks`), and every `useEffect` lists what it depends on (`exhaustive-deps`). The
+  second one catches a common React bug: an effect that keeps using an old value. Where an
+  effect needs the latest value without depending on it (the modal's keyboard handler), it uses
+  React's `useEffectEvent` instead of switching the rule off.
