@@ -17,6 +17,17 @@ The Unsplash demo key only allows 50 requests per hour, so I keep the number of 
   opening a photo, doesn't make a new request.
 - **If the limit runs out**, a clear error message with a "Try again" button shows up, instead
   of a crash or an empty page.
+- **No automatic second try when the limit has run out.** A failed request is normally tried
+  once more, since a short network hiccup often fixes itself. But if the limit is used up,
+  asking again just gives the same error and wastes one more request. So that case skips the
+  second try. Not retrying "you're not allowed" errors is common practice.
+
+## If something crashes
+
+If a part of the page crashes while it's being drawn, React normally removes the whole app and
+you get a blank white page. To avoid that, the app is wrapped in an **error boundary**. It
+catches the crash and shows the normal error box with a "Try again" button, which reloads the
+page. React recommends having at least one of these, at the top of the app.
 
 ## Only the photos you can see are on the page
 
