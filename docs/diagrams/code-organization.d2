@@ -1,0 +1,60 @@
+# Diagram 1 in docs/architecture.md: how the code is organized.
+# Render: npm run diagrams
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+direction: down
+
+app: "app/ · wires it all together" {
+  App: "App.tsx\nQueryClientProvider + ErrorBoundary + Router"
+  QC: "queryClient.ts\nshared cache, 5 min staleTime\nno retry on rate limit"
+  Routes: "AppRoutes.tsx\nroutes + routed modal"
+  App -> QC
+  App -> Routes
+}
+
+features: "features/" {
+  direction: right
+  detail: "photo-detail" {
+    direction: down
+    Modal: "PhotoModal\nthe open photo, prev/next, download"
+    PhotoHook: "usePhoto\nfetches one photo (direct link)"
+    Modal -> PhotoHook
+  }
+  search: "photo-search" {
+    direction: down
+    Page: "PhotoSearchPage\nthe start page"
+    UI: "SearchBar · ThemeRow\nPhotoGrid · PhotoCard"
+    Hook: "usePhotoSearch\ntrending or search, page by page"
+    Client: "unsplashClient\nthe only file that calls Unsplash"
+    Page -> UI
+    Page -> Hook
+    Hook -> Client
+  }
+  detail.Modal -> search.Hook: "same cached list"
+  detail.PhotoHook -> search.Client
+}
+
+API: "Unsplash API" {shape: cylinder}
+
+shared: "shared/" {
+  States: "Skeleton · EmptyState · ErrorState\nloading, empty and error views"
+  Download: "DownloadIcon"
+  Boundary: "ErrorBoundary\ncatches crashes, no blank page"
+  Debounce: "useDebouncedValue\nwaits 400 ms"
+  Interacted: "useHasInteracted\nfirst click on the page"
+}
+
+app.Routes -> features.search.Page
+app.Routes -> features.detail.Modal
+features.search.Client -> API
+
+app.App -> shared.Boundary: {style.stroke-dash: 4}
+features.search.Page -> shared.States: {style.stroke-dash: 4}
+features.detail.Modal -> shared.States: {style.stroke-dash: 4}
+features.search.Page -> shared.Interacted: {style.stroke-dash: 4}
+features.search.Hook -> shared.Debounce: {style.stroke-dash: 4}
+features.search.UI -> shared.Download: {style.stroke-dash: 4}
+features.detail.Modal -> shared.Download: {style.stroke-dash: 4}

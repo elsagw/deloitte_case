@@ -1,0 +1,38 @@
+# Diagram 2 in docs/architecture.md: from keystroke to photos on screen.
+# Render: npm run diagrams
+vars: {
+  d2-config: {
+    layout-engine: dagre
+  }
+}
+direction: down
+
+User: "User types\nor clicks a topic" {shape: oval}
+Page: "PhotoSearchPage\nquery = activeTopic ?? searchInput"
+Debounce: "useDebouncedValue\nwaits 400 ms"
+Query: "usePhotoSearch\nuseInfiniteQuery, key ['photos', query]"
+Cache: "In cache and\nyounger than 5 min?" {shape: diamond}
+
+Client: "unsplashClient" {
+  Trending: "listPhotos\nGET /photos"
+  Search: "searchPhotos\nGET /search/photos"
+}
+
+Result: "Result" {shape: diamond}
+Skeleton: "Skeleton\nloading"
+Error: "ErrorState\nmessage + Try again"
+Empty: "EmptyState\nno photos found"
+Grid: "PhotoGrid\nvirtualized masonry"
+Card: "PhotoCard"
+
+User -> Page -> Debounce -> Query -> Cache
+Cache -> Result: "yes"
+Cache -> Client: "no"
+Client.Trending -> Result: "empty query"
+Client.Search -> Result: "has query"
+Result -> Skeleton: "loading"
+Result -> Error: "error"
+Result -> Empty: "0 photos"
+Result -> Grid: "photos"
+Grid -> Card
+Grid -> Query: "near the end:\nfetchNextPage" {style.stroke-dash: 4}

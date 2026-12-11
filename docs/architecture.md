@@ -3,53 +3,22 @@
 How the parts of the app fit together. The diagrams are meant to be read first, then the code.
 Each box is a real file, so you can open it right after.
 
+The diagrams are drawn with [D2](https://d2lang.com). Each one is a small text file in
+[`diagrams/`](./diagrams/), and the pictures in `media/` are made from those files. To change a
+diagram, edit its `.d2` file and run `npm run diagrams` (needs D2: `brew install d2`).
+
 ## 1. How the code is organized
 
-```mermaid
-flowchart TB
-    subgraph sgApp["app: wiring"]
-        App["App.tsx<br/>QueryClientProvider + ErrorBoundary + Router"]
-        Routes["AppRoutes.tsx<br/>routes + routed modal"]
-        QC["queryClient.ts<br/>shared cache, 5 min staleTime<br/>no retry on rate limit"]
-    end
+![How the code is organized: app/, the two features, shared/ and the Unsplash API](./media/code-organization.svg)
 
-    subgraph sgSearch["features: photo-search"]
-        Page["PhotoSearchPage"]
-        UI["SearchBar · ThemeRow<br/>PhotoGrid · PhotoCard"]
-        Hook["usePhotoSearch"]
-        Client["unsplashClient<br/>the only file that calls Unsplash"]
-    end
+<sub>Source: [`diagrams/code-organization.d2`](./diagrams/code-organization.d2)</sub>
 
-    subgraph sgDetail["features: photo-detail"]
-        Modal["PhotoModal"]
-        PhotoHook["usePhoto"]
-    end
-
-    subgraph sgShared["shared: used by both features"]
-        States["Skeleton · EmptyState · ErrorState<br/>ErrorBoundary"]
-        Hooks["useDebouncedValue · useHasInteracted"]
-    end
-
-    App --> QC
-    App --> States
-    App --> Routes
-    Routes --> Page
-    Routes --> Modal
-    Page --> UI
-    Page --> Hook
-    Modal --> Hook
-    Modal --> PhotoHook
-    Hook --> Client
-    PhotoHook --> Client
-    Client --> API[("Unsplash API")]
-    Page --> States
-    Modal --> States
-    Hook --> Hooks
-```
+**How to read it:** a solid arrow means "renders or calls". A dashed arrow means "uses
+something from `shared/`", and it points at the exact file that's used.
 
 **Why this split:** code is grouped by *feature* (search, photo detail), not by type
 (all components in one folder, all hooks in another). Everything that belongs to searching lives
-in one place. `shared/` only holds things that more than one feature uses, and `app/` only wires
+in one place. `shared/` holds building blocks that aren't tied to one feature, and `app/` only wires
 things together. This is a common way to structure React apps, because a feature can be read,
 changed or removed without hunting through the whole project.
 
@@ -58,36 +27,9 @@ themselves. That keeps API details (the key, error types, pagination) in one pla
 
 ## 2. Searching: from keystroke to photos on screen
 
-```mermaid
-flowchart LR
-    User(["User types<br/>or clicks a topic"])
-    Page["PhotoSearchPage<br/>query = activeTopic ?? searchInput"]
-    Debounce["useDebouncedValue<br/>waits 400 ms"]
-    Query["usePhotoSearch<br/>useInfiniteQuery<br/>key: ['photos', query]"]
-    Cache{"In cache and<br/>younger than 5 min?"}
-    Client["unsplashClient"]
-    Trending["listPhotos<br/>GET /photos"]
-    Search["searchPhotos<br/>GET /search/photos"]
-    Result{"Result"}
-    Skeleton["Skeleton"]
-    Error["ErrorState<br/>+ Try again"]
-    Empty["EmptyState"]
-    Grid["PhotoGrid<br/>virtualized masonry"]
-    Card["PhotoCard"]
+![Searching: from keystroke to photos on screen](./media/search-flow.svg)
 
-    User --> Page --> Debounce --> Query --> Cache
-    Cache -- yes --> Result
-    Cache -- no --> Client
-    Client -- "empty query" --> Trending
-    Client -- "has query" --> Search
-    Trending --> Result
-    Search --> Result
-    Result -- loading --> Skeleton
-    Result -- error --> Error
-    Result -- "0 photos" --> Empty
-    Result -- photos --> Grid --> Card
-    Grid -. "near the end:<br/>fetchNextPage" .-> Query
-```
+<sub>Source: [`diagrams/search-flow.d2`](./diagrams/search-flow.d2)</sub>
 
 What to notice:
 
@@ -104,25 +46,9 @@ What to notice:
 
 ## 3. Opening a photo: a modal with its own URL
 
-```mermaid
-flowchart TB
-    Click(["Click a PhotoCard"])
-    Link["Link to /photos/:id<br/>state: backgroundLocation + query"]
-    Direct(["Open a shared link<br/>/photos/:id directly"])
-    Routes{"AppRoutes:<br/>backgroundLocation set?"}
-    Both["Grid stays underneath<br/>+ PhotoModal on top"]
-    Alone["Only PhotoModal"]
-    HasQuery{"PhotoModal:<br/>query in state?"}
-    Reuse["usePhotoSearch(query)<br/>reads the SAME cache as the grid<br/>→ no new request, prev/next work"]
-    Fetch["usePhoto(id)<br/>GET /photos/:id<br/>→ no prev/next"]
+![Opening a photo: a modal with its own URL](./media/open-photo.svg)
 
-    Click --> Link --> Routes
-    Direct --> Routes
-    Routes -- yes --> Both --> HasQuery
-    Routes -- no --> Alone --> HasQuery
-    HasQuery -- yes --> Reuse
-    HasQuery -- no --> Fetch
-```
+<sub>Source: [`diagrams/open-photo.d2`](./diagrams/open-photo.d2)</sub>
 
 What to notice:
 

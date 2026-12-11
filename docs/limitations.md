@@ -26,7 +26,6 @@
 
 - **Let the arrows fetch more photos** when you reach the end of what's loaded.
 - **Skip the 400 ms wait when you click a topic**, and only wait when you type.
-
 - **A focus trap in the modal**, so Tab only moves between the controls inside it.
 - **End-to-end tests in a real browser** (for example Playwright) for the grid and scrolling,
   which the current test environment can't measure.

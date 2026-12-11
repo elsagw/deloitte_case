@@ -1,0 +1,40 @@
+# Diagram 3 in docs/architecture.md: opening a photo, a modal with its own URL.
+# Render: npm run diagrams
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+direction: down
+
+Click: "Click a PhotoCard" {shape: oval}
+Direct: "Open a shared link\n/photos/:id directly" {shape: oval}
+CardLink: "Link to /photos/:id\nstate: backgroundLocation + query"
+
+Routes: "AppRoutes:\nbackgroundLocation set?" {shape: diamond}
+Both: "Grid stays underneath\n+ PhotoModal on top"
+Alone: "Only PhotoModal"
+
+HasQuery: "PhotoModal:\nquery in state?" {shape: diamond}
+Reuse: "usePhotoSearch(query)\nreads the SAME cache as the grid\nno new request, prev/next work"
+Fetch: "usePhoto(id)\nGET /photos/:id\nno prev/next"
+
+Views: "Shows the photo\n(Skeleton · ErrorState · EmptyState\nwhile loading or on error)"
+
+Close: "Close (Esc, X or backdrop)" {shape: diamond}
+Back: "navigate(-1)\nback to the grid, scroll kept"
+Home: "navigate('/')\nto the start page"
+
+Click -> CardLink -> Routes
+Direct -> Routes
+Routes -> Both: "yes"
+Routes -> Alone: "no"
+Both -> HasQuery
+Alone -> HasQuery
+HasQuery -> Reuse: "yes"
+HasQuery -> Fetch: "no"
+Reuse -> Views
+Fetch -> Views
+Views -> Close
+Close -> Back: "came from the grid"
+Close -> Home: "direct link"

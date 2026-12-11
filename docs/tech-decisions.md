@@ -72,7 +72,8 @@ the app isn't published anywhere (see `limitations.md`).
 
 The focus is on **integration tests**: a whole page with real components, where only the network
 is faked. They show that the pieces work together, the same way a user uses the app. Unit tests
-are only for logic with lots of edge cases (the API client and the debounce).
+are for small pieces of logic that are easier to test on their own: the API client, the
+debounce, the retry rule and the error boundary (a crash can't be triggered by clicking around).
 
 **What gets a test:** would I notice the bug right away just by clicking around? Then no test.
 Otherwise, yes. That's why there are tests for things like the rate limit, being offline, the
@@ -106,3 +107,17 @@ mine.
   second one catches a common React bug: an effect that keeps using an old value. Where an
   effect needs the latest value without depending on it (the modal's keyboard handler), it uses
   React's `useEffectEvent` instead of switching the rule off.
+
+## Diagrams: D2
+
+The diagrams in `architecture.md` are drawn with [D2](https://d2lang.com), not Mermaid. I tried
+Mermaid first, but it couldn't place the two features side by side, and the arrows ended up
+crossing each other. D2 handles groups inside groups better, so the pictures are easier to read.
+
+- Each diagram is a text file in `docs/diagrams/`. Changes show up in git like any code change.
+- `npm run diagrams` turns them into `.svg` pictures in `docs/media/`. Both the text file and the
+  picture are committed, so GitHub can show the picture and nobody needs D2 just to read the docs.
+- The catch: after editing a `.d2` file you have to run the command, or the picture shows the
+  old version.
+- Every diagram stays on one level: each box is a file, and each arrow goes to the file it
+  actually uses. This follows the C4 model's advice to not mix levels in one diagram.
