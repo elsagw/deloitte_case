@@ -26,6 +26,13 @@ The router is React Router's `BrowserRouter`, which uses normal URLs like `/phot
 alternative, `HashRouter`, gives `/#/photos/abc`). Clean URLs are what make an open photo a
 shareable link and let the back button close it (see diagram 3).
 
+There are two safety nets for errors, and they catch different things. A failed request to
+Unsplash is handled by TanStack Query, and the page shows `ErrorState` with the matching message.
+`ErrorBoundary` only catches bugs that crash React while drawing the page. It shows the same error
+box with its own `crash` message and a "Reload page" button. All messages say what kind of thing
+went wrong in plain words, never technical details like error text or file names. Those go to the
+console only, so nothing about how the app is built is shown to visitors.
+
 All network calls go through **one file**, `unsplashClient.ts`. Components never call `fetch`
 themselves. That keeps API details (the key, error types, pagination) in one place.
 

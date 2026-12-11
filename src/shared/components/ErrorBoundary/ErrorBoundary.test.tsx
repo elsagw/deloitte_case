@@ -21,8 +21,10 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     )
 
-    expect(screen.getByRole('alert')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(/something went wrong on this page/i)
+    // The crash message, not the "loading photos" one meant for API errors.
+    expect(screen.queryByText(/loading photos/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /reload page/i })).toBeInTheDocument()
   })
 
   it('renders its children as usual when nothing goes wrong', () => {

@@ -1,15 +1,22 @@
 import type { UnsplashApiErrorKind } from '../../../features/photo-search/api/unsplashClient'
 import styles from './ErrorState.module.css'
 
+// The three API failures, plus `crash`: a bug in our own code that the
+// ErrorBoundary caught. A crash gets its own message because "loading photos"
+// would be wrong there. Messages stay plain on purpose: what kind of thing went
+// wrong, never technical details (those go to the console only).
+export type ErrorKind = UnsplashApiErrorKind | 'crash'
+
 interface ErrorStateProps {
-  kind: UnsplashApiErrorKind
+  kind: ErrorKind
   onRetry: () => void
 }
 
-const MESSAGES: Record<UnsplashApiErrorKind, string> = {
+const MESSAGES: Record<ErrorKind, string> = {
   rate_limit: "We've hit Unsplash's request limit for now. Please wait a moment and try again.",
   network: "Couldn't reach Unsplash — check your connection and try again.",
   unknown: 'Something went wrong loading photos.',
+  crash: 'Something went wrong on this page. Reloading usually fixes it.',
 }
 
 // Distinguished from EmptyState by icon shape, border weight, and font
@@ -29,7 +36,7 @@ export function ErrorState({ kind, onRetry }: ErrorStateProps) {
       </svg>
       <p className={styles.message}>{MESSAGES[kind]}</p>
       <button type="button" className={styles.retry} onClick={onRetry}>
-        Try again
+        {kind === 'crash' ? 'Reload page' : 'Try again'}
       </button>
     </div>
   )

@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       // A full reload is the simplest safe reset: whatever state caused the
       // crash is thrown away.
-      return <ErrorState kind="unknown" onRetry={() => window.location.reload()} />
+      return <ErrorState kind="crash" onRetry={() => window.location.reload()} />
     }
     return this.props.children
   }
