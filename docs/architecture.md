@@ -8,9 +8,9 @@ Each box is a real file, so you can open it right after.
 ```mermaid
 flowchart TB
     subgraph sgApp["app: wiring"]
-        App["App.tsx<br/>QueryClientProvider + Router"]
+        App["App.tsx<br/>QueryClientProvider + ErrorBoundary + Router"]
         Routes["AppRoutes.tsx<br/>routes + routed modal"]
-        QC["queryClient.ts<br/>shared cache, 5 min staleTime"]
+        QC["queryClient.ts<br/>shared cache, 5 min staleTime<br/>no retry on rate limit"]
     end
 
     subgraph sgSearch["features: photo-search"]
@@ -26,11 +26,12 @@ flowchart TB
     end
 
     subgraph sgShared["shared: used by both features"]
-        States["Skeleton · EmptyState · ErrorState"]
+        States["Skeleton · EmptyState · ErrorState<br/>ErrorBoundary"]
         Hooks["useDebouncedValue · useHasInteracted"]
     end
 
     App --> QC
+    App --> States
     App --> Routes
     Routes --> Page
     Routes --> Modal
