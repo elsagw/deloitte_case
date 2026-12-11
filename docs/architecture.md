@@ -22,6 +22,10 @@ in one place. `shared/` holds building blocks that aren't tied to one feature, a
 things together. This is a common way to structure React apps, because a feature can be read,
 changed or removed without hunting through the whole project.
 
+The router is React Router's `BrowserRouter`, which uses normal URLs like `/photos/abc` (the
+alternative, `HashRouter`, gives `/#/photos/abc`). Clean URLs are what make an open photo a
+shareable link and let the back button close it (see diagram 3).
+
 All network calls go through **one file**, `unsplashClient.ts`. Components never call `fetch`
 themselves. That keeps API details (the key, error types, pagination) in one place.
 
