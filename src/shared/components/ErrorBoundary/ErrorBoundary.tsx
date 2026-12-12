@@ -9,13 +9,11 @@ interface ErrorBoundaryState {
   hasError: boolean
 }
 
-// Catches a crash while React is drawing the page. Without this, one
-// unexpected error anywhere unmounts the whole app and leaves a blank white
-// page. With it, the visitor sees the normal error box and can reload.
-//
-// It has to be a class: React has no hook version of an error boundary.
-// It does NOT catch failed requests — TanStack Query already turns those
-// into the ErrorState shown on the page.
+/**
+ * Catches crashes while rendering, so the page never goes blank. Must be a
+ * class (React has no hook for this). Failed requests aren't caught here:
+ * TanStack Query turns them into ErrorState.
+ */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false }
 
@@ -30,8 +28,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
-      // A full reload is the simplest safe reset: whatever state caused the
-      // crash is thrown away.
+      // A reload throws away whatever state caused the crash.
       return <ErrorState kind="crash" onRetry={() => window.location.reload()} />
     }
     return this.props.children

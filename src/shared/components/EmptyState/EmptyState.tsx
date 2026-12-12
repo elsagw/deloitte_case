@@ -4,12 +4,10 @@ interface EmptyStateProps {
   query: string
 }
 
-// "No results" — no box, no icon, just confident typography standing
-// directly on the page where the grid would be (chosen over a bordered
-// card with an info-circle icon, which read as generic). Distinguished
-// from ErrorState by *presence* now, not just icon/weight: this is plain
-// text, ErrorState is a bordered, actionable box with a retry button —
-// still never by color (docs/design.md: the app has no accent color).
+/**
+ * Plain text, no box, so it doesn't look like an error. ErrorState is a
+ * bordered box with a retry button. Never told apart by color (docs/design.md).
+ */
 export function EmptyState({ query }: EmptyStateProps) {
   return (
     <div className={styles.wrapper} role="status">

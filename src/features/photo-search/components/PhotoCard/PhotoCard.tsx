@@ -10,24 +10,17 @@ interface PhotoCardProps {
   photo: UnsplashPhoto
   width: number
   hasInteracted: boolean
-  // The search query this photo was rendered under — passed through to the
-  // modal via router state, so it can reuse the exact same cached result
-  // list for its prev/next navigation (see usePhotoSearch.ts) instead of
-  // introducing a separate shared store.
+  /** Passed to the modal so it can reuse the same cached list for prev/next. */
   query: string
 }
 
-// How long the cursor has to rest on a card before the caption appears —
-// deliberately not instant, so it reads as "you're inspecting this photo",
-// not a flash of text on every pass of the mouse.
+// Not instant, so the caption doesn't flash on every pass of the mouse.
 const CAPTION_DWELL_MS = 2500
 
-// The hover-state bundle from docs/design.md: cursor becomes "zoom-in"
-// immediately (plain CSS), the shadowed overlay and download button fade in
-// immediately (plain CSS) — but the caption itself only appears after a
-// dwell delay, and only once the visitor has actually clicked somewhere on
-// the page at least once (hasInteracted), so it never surprises someone
-// whose cursor is merely resting over the page before they've engaged with it.
+/**
+ * Hover shows the overlay and download button at once. The caption waits
+ * for a dwell, and only after the visitor's first click (docs/design.md).
+ */
 export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps) {
   const location = useLocation()
   const cardRef = useRef<HTMLDivElement>(null)
@@ -36,8 +29,7 @@ export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps
   const caption = photo.alt_description ?? photo.description ?? 'Untitled photo'
   const height = Math.round((width * photo.height) / photo.width)
 
-  // Clears any pending dwell timer if the card is removed mid-hover (e.g.
-  // scrolled out of the virtualized grid and recycled).
+  // Clear the timer if the card unmounts mid-hover (the grid is virtualized).
   useEffect(() => {
     return () => {
       if (dwellTimerRef.current !== null) clearTimeout(dwellTimerRef.current)
@@ -46,9 +38,7 @@ export function PhotoCard({ photo, width, hasInteracted, query }: PhotoCardProps
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
-    // Written directly to the DOM node, not through React state — this
-    // fires on every pixel of mouse movement, and re-rendering the whole
-    // card that often would be wasted work for a purely visual effect.
+    // Set on the DOM node, not in state: this runs on every mouse move.
     cardRef.current?.style.setProperty('--x', `${event.clientX - rect.left}px`)
     cardRef.current?.style.setProperty('--y', `${event.clientY - rect.top}px`)
   }

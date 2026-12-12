@@ -1,6 +1,4 @@
-// Only the fields we actually use from Unsplash's photo object — not the
-// full response shape (it includes a lot we never touch: exif, location,
-// sponsorship, etc.).
+/** Only the fields we use from Unsplash's photo object. */
 export interface UnsplashPhoto {
   id: string
   description: string | null
@@ -14,9 +12,10 @@ export interface UnsplashPhoto {
   }
   links: {
     html: string
-    // Must be GETed whenever the user downloads a photo — not optional. Unsplash's
-    // API guidelines require this separate "register a download" call so the
-    // photographer's download count is tracked; just linking to urls.full isn't enough.
+    /**
+     * Must be called on every download (Unsplash API rule): it counts the
+     * download for the photographer. See registerDownload.
+     */
     download_location: string
   }
   user: {
@@ -28,8 +27,7 @@ export interface UnsplashPhoto {
   }
 }
 
-// What both /search/photos and /photos get normalized into (see
-// unsplashClient.ts) — one shape, regardless of which endpoint answered.
+/** One shape for both search and trending results. */
 export interface PhotoPage {
   results: UnsplashPhoto[]
   nextPage: number | null

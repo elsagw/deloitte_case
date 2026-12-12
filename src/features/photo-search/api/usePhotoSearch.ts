@@ -5,24 +5,17 @@ import { listPhotos, searchPhotos } from './unsplashClient'
 const SEARCH_DEBOUNCE_MS = 400
 
 interface UsePhotoSearchOptions {
-  // PhotoModal sets this to false when it has no search context to reuse
-  // (a direct visit to /photos/:id) — prevents it from accidentally
-  // triggering a real trending-feed fetch it has no use for.
+  /** Off for a direct link in PhotoModal, so it doesn't fetch a list it won't use. */
   enabled?: boolean
 }
 
-// One hook for both states the start page can be in (docs/design.md):
-// an empty query shows the trending feed, a real query searches. Unifying
-// them here means the grid we build next only ever deals with "a list of
-// photos, plus a way to load more" — never which endpoint produced it.
-//
-// PhotoModal also calls this directly (same rawQuery, same query key) to
-// read the exact same cached list a photo was opened from — that's how its
-// prev/next navigation works, without introducing any shared/global state.
+/**
+ * Empty query = trending feed, otherwise search. The grid only ever sees
+ * "photos + load more". PhotoModal calls this with the same query to reuse
+ * the cached list for prev/next.
+ */
 export function usePhotoSearch(rawQuery: string, options: UsePhotoSearchOptions = {}) {
-  // Debounced here, not inside SearchBar — this is where the rate-limit
-  // reasoning (docs/tech-decisions.md) actually belongs, next to the code
-  // that makes the request. SearchBar stays a plain controlled input.
+  // Debounced here, next to the request it protects. SearchBar stays a plain input.
   const query = useDebouncedValue(rawQuery, SEARCH_DEBOUNCE_MS).trim()
 
   return useInfiniteQuery({

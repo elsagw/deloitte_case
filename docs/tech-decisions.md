@@ -121,3 +121,19 @@ crossing each other. D2 handles groups inside groups better, so the pictures are
   old version.
 - Every diagram stays on one level: each box is a file, and each arrow goes to the file it
   actually uses. This follows the C4 model's advice to not mix levels in one diagram.
+
+## Code comments
+
+Comments explain *why* the code looks the way it does (the rate limit, the routed modal), not
+*what* it does. The code already shows the what. They are kept short, one or two sentences,
+and left out where a good name already says enough. Longer reasoning belongs in these docs.
+
+Two formats, depending on where the comment is:
+
+- **`/** ... */` (JSDoc) on everything that is exported**, and on props and interface fields.
+  Editors show these comments when you hover over the name, in any file that uses it. A `//`
+  comment is only visible in the file where it is written.
+- **`//` for everything inside a function or file**: constants, internal helpers and notes on a
+  single line.
+- **No `@param {string}` / `@returns` type tags.** TypeScript already knows the types, so the tags
+  would only repeat them and could get out of date. Plain text is enough (TSDoc style).

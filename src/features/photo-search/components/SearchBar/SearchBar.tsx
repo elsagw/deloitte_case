@@ -7,25 +7,15 @@ interface SearchBarProps {
   onChange: (value: string) => void
 }
 
-// The rounded search input from docs/design.md: pill
-// shape, magnifying-glass icon, "Search for images" placeholder. A plain
-// controlled input — debouncing is usePhotoSearch's job, not this
-// component's, which keeps SearchBar trivial to test in isolation.
+/** Plain controlled input. Debouncing lives in usePhotoSearch, so this stays easy to test. */
 export function SearchBar({ value, onChange }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  // CSS alone can't do "focus ring only for keyboard, never for a mouse
-  // click" here: browsers treat :focus-visible as true on text inputs
-  // regardless of how they were focused (verified live — a plain click
-  // still showed the ring). So we track it ourselves: a mousedown right
-  // before focus means this focus came from a click, not Tab.
+  // Focus ring for keyboard only. :focus-visible is always true on text inputs,
+  // even after a click, so we track mousedown ourselves.
   const [showFocusRing, setShowFocusRing] = useState(false)
   const focusedViaPointerRef = useRef(false)
-  // Switching to another app/tab blurs the box, and coming back makes the
-  // browser re-focus it on its own — with no mouse click before it, which
-  // would otherwise read as "keyboard" and show the ring out of nowhere.
-  // So a blur caused by the window losing focus is remembered, and the
-  // focus that follows it keeps the ring exactly as it was before leaving.
-  // (The WICG :focus-visible polyfill handles window switches the same way.)
+  // Coming back from another app or tab, the browser re-focuses the box with no
+  // click. Remember that, so the ring doesn't suddenly appear.
   const leftWindowRef = useRef(false)
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -43,7 +33,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
 
   function handleFocus() {
     if (leftWindowRef.current) {
-      // Returning to the window — not a new focus, keep the ring as it was.
+      // Back from another window: keep the ring as it was.
       leftWindowRef.current = false
       return
     }
@@ -52,8 +42,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   }
 
   function handleBlur() {
-    // The whole window lost focus (another app or tab), not focus moving to
-    // something else on the page — leave the ring state untouched.
+    // Another app or tab took focus: leave the ring as it is.
     if (!document.hasFocus()) {
       leftWindowRef.current = true
       return

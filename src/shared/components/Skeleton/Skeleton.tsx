@@ -4,9 +4,7 @@ interface SkeletonProps {
   count?: number
 }
 
-// Placeholder boxes shown while the first page of photos is loading
-// (docs/design.md: skeletons, not a spinner — matches the grid shape so
-// there's no layout jump once real photos arrive).
+/** Shown while the first page loads. Same shape as the grid, so nothing jumps when photos arrive. */
 export function Skeleton({ count = 12 }: SkeletonProps) {
   return (
     <div className={styles.grid} aria-hidden="true">

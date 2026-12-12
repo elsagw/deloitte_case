@@ -5,8 +5,7 @@ interface UsePhotoOptions {
   enabled?: boolean
 }
 
-// Fallback for PhotoModal when there's no search list to find the photo in
-// (a direct visit to /photos/:id) — see getPhoto()'s own comment.
+/** Fetches one photo by id. Only for a direct link, where there's no list in the cache. */
 export function usePhoto(photoId: string, options: UsePhotoOptions = {}) {
   return useQuery({
     queryKey: ['photo', photoId],

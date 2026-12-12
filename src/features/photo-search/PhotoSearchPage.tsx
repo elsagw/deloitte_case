@@ -11,11 +11,8 @@ import { ThemeRow } from './components/ThemeRow/ThemeRow'
 import styles from './PhotoSearchPage.module.css'
 
 export function PhotoSearchPage() {
-  // Two separate pieces of state, not one — the box shows exactly what was
-  // typed, and a clicked topic never gets echoed into it. The actual photos
-  // shown (and what the modal's prev/next reuses) are driven by whichever
-  // one is "active": `activeTopic` if a topic was clicked, otherwise
-  // whatever's typed. `activeTopic: null` is the default/"Trending" state.
+  // Two states, so a clicked topic never shows up in the search box.
+  // activeTopic wins when set; null means Trending.
   const [searchInput, setSearchInput] = useState('')
   const [activeTopic, setActiveTopic] = useState<string | null>(null)
   const query = activeTopic ?? searchInput
@@ -28,9 +25,7 @@ export function PhotoSearchPage() {
 
   function handleSearchInputChange(value: string) {
     setSearchInput(value)
-    // Typing is a deliberate "I want free text search now" action — it
-    // deactivates whatever topic was selected, same as clicking a topic
-    // deactivates whatever was typed.
+    // Typing switches to free search, so clear the topic.
     setActiveTopic(null)
   }
 

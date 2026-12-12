@@ -13,9 +13,10 @@ import styles from './PhotoModal.module.css'
 
 interface ModalLocationState {
   backgroundLocation?: Location
-  // The search query this photo was opened under (an empty string means
-  // "the trending feed", not "no context" — see PhotoCard.tsx). Undefined
-  // means there IS no context: a direct/pasted link to /photos/:id.
+  /**
+   * The query the photo was opened under ('' = trending feed).
+   * Undefined = direct link, so there's no list to step through.
+   */
   query?: string
 }
 
@@ -29,9 +30,8 @@ export function PhotoModal() {
   const hasBackground = Boolean(state.backgroundLocation)
   const hasListContext = state.query !== undefined
 
-  // Reuses the exact same cache the grid is already showing (same query,
-  // same query key in usePhotoSearch) — this is how prev/next works, and why
-  // opening the modal from the grid never triggers a second network request.
+  // Same query key as the grid, so this reads the grid's cache:
+  // prev/next works without a new request.
   const listQuery = usePhotoSearch(state.query ?? '', { enabled: hasListContext })
   const photosInList = hasListContext ? (listQuery.data?.pages.flatMap((page) => page.results) ?? []) : []
   const indexInList = photosInList.findIndex((item) => item.id === photoId)
@@ -50,17 +50,13 @@ export function PhotoModal() {
   const errorKind = loadError instanceof UnsplashApiError ? loadError.kind : 'unknown'
 
   function handleClose() {
-    // `navigate(-1)` only when we know we got here from the grid (a real
-    // background to go back to) — for a direct link there's no guarantee
-    // history has anywhere useful to go back to.
+    // Only go back if we came from the grid. After a direct link, Back could leave the site.
     if (hasBackground) navigate(-1)
     else navigate('/')
   }
 
   function goTo(target: UnsplashPhoto) {
-    // `replace: true` so pressing the arrow keys repeatedly doesn't pile up
-    // a history entry per photo — the back button should return straight to
-    // the grid, not step back through every photo visited along the way.
+    // replace: Back returns to the grid, not through every photo viewed.
     navigate(`/photos/${target.id}`, { replace: true, state })
   }
 
@@ -69,13 +65,9 @@ export function PhotoModal() {
     downloadPhoto(photo)
   }
 
-  // Esc closes, arrow keys step through the list (when one exists).
-  //
-  // useEffectEvent: the key handler always sees the *latest* nextPhoto,
-  // prevPhoto and handleClose, without being a dependency of the effect
-  // below. So the window listener is added once when the modal opens and
-  // removed when it closes — not torn down and re-added on every step — and
-  // the dependency list stays honest (no lint rule switched off).
+  // Esc closes, arrow keys step through the list.
+  // useEffectEvent always sees the latest values without being an effect
+  // dependency, so the listener is added once, not on every step.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === 'Escape') handleClose()
     else if (event.key === 'ArrowRight' && nextPhoto) goTo(nextPhoto)
@@ -83,8 +75,7 @@ export function PhotoModal() {
   })
 
   useEffect(() => {
-    // Wrapped rather than passing onKeyDown itself: an Effect Event is meant
-    // to be called from inside an effect, not handed to other code.
+    // An Effect Event should only be called inside an effect, not passed on.
     function handleKeyDown(event: KeyboardEvent) {
       onKeyDown(event)
     }
@@ -92,8 +83,7 @@ export function PhotoModal() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Moves focus into the modal on open — a basic, not a complete, a11y pass
-  // (no full focus trap; see docs/limitations.md).
+  // Move focus into the modal. No full focus trap (docs/limitations.md).
   useEffect(() => {
     closeButtonRef.current?.focus()
   }, [])

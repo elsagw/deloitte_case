@@ -1,10 +1,10 @@
 import type { UnsplashApiErrorKind } from '../../../features/photo-search/api/unsplashClient'
 import styles from './ErrorState.module.css'
 
-// The three API failures, plus `crash`: a bug in our own code that the
-// ErrorBoundary caught. A crash gets its own message because "loading photos"
-// would be wrong there. Messages stay plain on purpose: what kind of thing went
-// wrong, never technical details (those go to the console only).
+/**
+ * The three API failures, plus `crash` (caught by ErrorBoundary), which needs
+ * its own message. No technical details on screen, only in the console.
+ */
 export type ErrorKind = UnsplashApiErrorKind | 'crash'
 
 interface ErrorStateProps {
@@ -19,8 +19,7 @@ const MESSAGES: Record<ErrorKind, string> = {
   crash: 'Something went wrong on this page. Reloading usually fixes it.',
 }
 
-// Distinguished from EmptyState by icon shape, border weight, and font
-// weight — never color (docs/design.md: no accent color anywhere).
+/** Told apart from EmptyState by icon, border and weight, never color (docs/design.md). */
 export function ErrorState({ kind, onRetry }: ErrorStateProps) {
   return (
     <div className={styles.box} role="alert">

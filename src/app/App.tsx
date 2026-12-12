@@ -7,10 +7,7 @@ import { AppRoutes } from './AppRoutes'
 
 export function App() {
   return (
-    // Provides the TanStack Query cache to every component in the tree —
-    // this is what useInfiniteQuery (in the search feature) will read from.
     <QueryClientProvider client={queryClient as QueryClient}>
-      {/* Catches unexpected crashes so the page never goes blank. */}
       <ErrorBoundary>
         <BrowserRouter>
           <AppRoutes />
