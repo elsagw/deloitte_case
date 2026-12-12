@@ -10,6 +10,8 @@ export type ErrorKind = UnsplashApiErrorKind | 'crash'
 interface ErrorStateProps {
   kind: ErrorKind
   onRetry: () => void
+  /** True while the retry runs: the button says so and can't be clicked again. */
+  isRetrying?: boolean
 }
 
 const MESSAGES: Record<ErrorKind, string> = {
@@ -20,7 +22,7 @@ const MESSAGES: Record<ErrorKind, string> = {
 }
 
 /** Told apart from EmptyState by icon, border and weight, never color (docs/design.md). */
-export function ErrorState({ kind, onRetry }: ErrorStateProps) {
+export function ErrorState({ kind, onRetry, isRetrying = false }: ErrorStateProps) {
   return (
     <div className={styles.box} role="alert">
       <svg className={styles.icon} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -34,8 +36,8 @@ export function ErrorState({ kind, onRetry }: ErrorStateProps) {
         <circle cx="12" cy="17" r="0.9" fill="currentColor" />
       </svg>
       <p className={styles.message}>{MESSAGES[kind]}</p>
-      <button type="button" className={styles.retry} onClick={onRetry}>
-        {kind === 'crash' ? 'Reload page' : 'Try again'}
+      <button type="button" className={styles.retry} onClick={onRetry} disabled={isRetrying}>
+        {isRetrying ? 'Trying again…' : kind === 'crash' ? 'Reload page' : 'Try again'}
       </button>
     </div>
   )

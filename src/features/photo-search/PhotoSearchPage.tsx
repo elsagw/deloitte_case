@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EmptyState } from '../../shared/components/EmptyState/EmptyState'
 import { ErrorState } from '../../shared/components/ErrorState/ErrorState'
+import type { ErrorKind } from '../../shared/components/ErrorState/ErrorState'
 import { Skeleton } from '../../shared/components/Skeleton/Skeleton'
 import { usePhotoSearch } from './api/usePhotoSearch'
 import { UnsplashApiError } from './api/unsplashClient'
@@ -14,26 +15,47 @@ export function PhotoSearchPage() {
   // Enter or a topic click, and a clicked topic is never written into the box.
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
+  // Which error the first page had, while "Try again" runs. TanStack clears
+  // the error during the retry, so without this the box would vanish and a
+  // skeleton flash by: it looked like nothing happened.
+  const [retryingKind, setRetryingKind] = useState<ErrorKind | null>(null)
 
-  const { data, isLoading, isError, error, fetchNextPage, hasNextPage, refetch, isFetchNextPageError } =
-    usePhotoSearch(query)
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    refetch,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = usePhotoSearch(query)
 
   const hasData = data !== undefined
   const photos = data?.pages.flatMap((page) => page.results) ?? []
   const errorKind = error instanceof UnsplashApiError ? error.kind : 'unknown'
 
+  const isRetryingFirstPage = retryingKind !== null && !hasData
+
   // Retry only what failed: a failed next page is fetched again on its own.
   // refetch() on an infinite query would fetch every loaded page again.
   function handleRetry() {
-    if (isFetchNextPageError) fetchNextPage()
-    else refetch()
+    if (isFetchNextPageError) {
+      fetchNextPage()
+    } else {
+      setRetryingKind(errorKind)
+      refetch().finally(() => setRetryingKind(null))
+    }
   }
 
   function handleSearch(value: string) {
+    setRetryingKind(null)
     setQuery(value.trim())
   }
 
   function handleSelectTopic(topic: string | null) {
+    setRetryingKind(null)
     setQuery(topic ?? '')
     setSearchInput('')
   }
@@ -43,8 +65,14 @@ export function PhotoSearchPage() {
       <SearchBar value={searchInput} onChange={setSearchInput} onSearch={handleSearch} />
       <ThemeRow query={query} onSelect={handleSelectTopic} />
 
-      {isLoading && <Skeleton />}
-      {isError && !hasData && <ErrorState kind={errorKind} onRetry={handleRetry} />}
+      {isLoading && !isRetryingFirstPage && <Skeleton />}
+      {(isError || isRetryingFirstPage) && !hasData && (
+        <ErrorState
+          kind={retryingKind ?? errorKind}
+          onRetry={handleRetry}
+          isRetrying={isRetryingFirstPage}
+        />
+      )}
       {hasData && photos.length === 0 && <EmptyState query={query} />}
       {photos.length > 0 && (
         <PhotoGrid
@@ -57,7 +85,9 @@ export function PhotoSearchPage() {
         />
       )}
       {/* Photos already loaded stay on screen; the error goes below them. */}
-      {isError && hasData && <ErrorState kind={errorKind} onRetry={handleRetry} />}
+      {isError && hasData && (
+        <ErrorState kind={errorKind} onRetry={handleRetry} isRetrying={isFetchingNextPage} />
+      )}
     </main>
   )
 }

@@ -40,8 +40,14 @@
   transition: border-color 150ms ease;
 }
 
-.retry:hover {
+.retry:hover:not(:disabled) {
   border-color: var(--color-text);
+}
+
+/* While retrying: gray text and no pointer, so it's clearly busy. */
+.retry:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
 }
 
 @media (prefers-reduced-motion: reduce) {

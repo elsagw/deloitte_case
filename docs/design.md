@@ -15,6 +15,7 @@ are in `src/shared/styles/tokens.css`.
 
 - **No results:** calm text only, no box or icon.
 - **Error:** a light gray box with a thicker border, a warning icon and a "Try again" button.
+  While it tries again, the box stays and the button says "Trying again…".
 
 Nothing depends on color, which also works for color-blind users.
 

@@ -134,6 +134,40 @@ describe('PhotoSearchPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  // Clicking "Try again" must show that something is happening: otherwise the
+  // box looks exactly the same while it tries, and it reads as a broken button.
+  // Disabled while trying, so repeated clicks don't use up more requests.
+  it('shows "Trying again…" on the button while the retry is running', async () => {
+    const user = userEvent.setup()
+    const api: FakeUnsplash = { trending: [makePhoto('t1')], search: {}, failWithStatus: 403 }
+    fakeUnsplash(api)
+    renderWithProviders(<PhotoSearchPage />)
+    await screen.findByRole('alert')
+
+    // The retry never answers, so the "trying" state stays visible.
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: 'Trying again…' })).toBeDisabled()
+  })
+
+  it('shows "Trying again…" when retrying a failed next page too', async () => {
+    const user = userEvent.setup()
+    const api: FakeUnsplash = { trending: [makePhoto('t1')], moreTrendingPages: [[makePhoto('t2')]], search: {} }
+    fakeUnsplash(api)
+    renderWithProviders(<PhotoSearchPage />)
+    await screen.findByText('photo t1')
+    api.failWithStatus = 403
+    await user.click(screen.getByRole('button', { name: 'Load more' }))
+    await screen.findByRole('alert')
+
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: 'Trying again…' })).toBeDisabled()
+    expect(screen.getByText('photo t1')).toBeInTheDocument()
+  })
+
   // Offline: TanStack Query pauses requests by default when the browser is
   // offline, which left the page blank (no skeleton, no error). The visitor
   // must get the "check your connection" message instead.
