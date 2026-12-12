@@ -7,9 +7,10 @@
   margin: var(--space-6) auto;
   padding: var(--space-5);
   text-align: center;
-  /* Heavier border than EmptyState (2px vs 1px) — one of the three signals
-     (with icon shape and font weight) that replace color-coding here. */
-  border: var(--border-width-error) solid var(--color-text);
+  /* Light gray, so it stays calm. Told apart from EmptyState (plain text, no
+     box) by the box itself, its heavier border and the icon, never by color. */
+  background: var(--color-surface);
+  border: var(--border-width-error) solid var(--color-border);
   border-radius: var(--radius-chrome-panel);
   color: var(--color-text);
 }
@@ -17,24 +18,34 @@
 .icon {
   width: 24px;
   height: 24px;
+  color: var(--color-text-secondary);
 }
 
 .message {
-  font-weight: var(--font-weight-black);
+  margin: 0;
+  font-weight: var(--font-weight-bold);
 }
 
+/* Light, like the modal's download button: a quiet action, not a loud one. */
 .retry {
   padding: var(--space-2) var(--space-4);
-  background: var(--color-text);
-  color: var(--color-bg);
-  border: none;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--border-width-default) solid var(--color-border);
   border-radius: var(--radius-chrome-pill);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
+  transition: border-color 150ms ease;
 }
 
 .retry:hover {
-  opacity: 0.85;
+  border-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retry {
+    transition: none;
+  }
 }

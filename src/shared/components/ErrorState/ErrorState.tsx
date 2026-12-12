@@ -14,7 +14,7 @@ interface ErrorStateProps {
 
 const MESSAGES: Record<ErrorKind, string> = {
   rate_limit: "We've hit Unsplash's request limit for now. Please wait a moment and try again.",
-  network: "Couldn't reach Unsplash — check your connection and try again.",
+  network: "Couldn't reach Unsplash. Check your connection and try again.",
   unknown: 'Something went wrong loading photos.',
   crash: 'Something went wrong on this page. Reloading usually fixes it.',
 }

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -46,6 +47,7 @@ vi.mock('./components/PhotoGrid/PhotoGrid', () => ({
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  onlineManager.setOnline(true)
 })
 
 // Every search query actually sent to Unsplash, in order.
@@ -130,6 +132,17 @@ describe('PhotoSearchPage', () => {
 
     expect(await screen.findByText('photo t1')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  // Offline: TanStack Query pauses requests by default when the browser is
+  // offline, which left the page blank (no skeleton, no error). The visitor
+  // must get the "check your connection" message instead.
+  it('when offline, shows the connection error instead of a blank page', async () => {
+    onlineManager.setOnline(false)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    renderWithProviders(<PhotoSearchPage />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/check your connection/i)
   })
 
   // Rate limit mid-scroll: the photos already loaded must stay, scrolling must

@@ -12,6 +12,7 @@
   --color-text-secondary: #6b6b6b;
   --color-bg: #fafaf9;
   --color-border: #e2e2e0;
+  --color-surface: #f2f2f0; /* light gray panel, e.g. the error box */
   --color-hover-overlay: rgba(0, 0, 0, 0.45);
   --color-modal-backdrop: rgba(18, 18, 18, 0.92); /* tinted from --color-text, not a new hue */
 
@@ -29,7 +30,6 @@
 
   --font-weight-regular: 400; /* body, metadata, buttons/active state */
   --font-weight-bold: 700; /* headings */
-  --font-weight-black: 900; /* error-state emphasis only — heavier than a heading, on purpose */
 
   /* Spacing scale — 4 / 8 / 16 / 24 / 32 / 48 / 64 */
   --space-1: 4px;
@@ -45,7 +45,7 @@
   --radius-chrome-pill: 9999px; /* search bar, buttons */
   --radius-chrome-panel: 16px; /* modal surface */
 
-  /* Border weights — fel-state uses a heavier border instead of a color. */
+  /* Border weights: the error box uses a heavier border instead of a color. */
   --border-width-default: 1px;
   --border-width-error: 2px;
 

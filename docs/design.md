@@ -14,7 +14,7 @@ are in `src/shared/styles/tokens.css`.
 ### Error vs. no results, without color
 
 - **No results:** calm text only, no box or icon.
-- **Error:** a box with a thicker border, a warning icon and a "Try again" button.
+- **Error:** a light gray box with a thicker border, a warning icon and a "Try again" button.
 
 Nothing depends on color, which also works for color-blind users.
 

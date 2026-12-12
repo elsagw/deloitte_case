@@ -43,8 +43,9 @@ reload shows just the photo, and closing goes to the start page.
 ## Errors
 
 A failed request shows `ErrorState`, with a message for the kind of error (offline, rate limit)
-and a "Try again" button. A crash in the code is caught by an error boundary at the top of the
-app, so the page never goes blank.
+and a "Try again" button. Requests run even when the browser is offline (`networkMode: 'always'`),
+since TanStack Query would otherwise pause them and the page would show nothing. A crash in the
+code is caught by an error boundary at the top of the app, so the page never goes blank.
 
 ## The API key
 

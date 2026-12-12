@@ -23,6 +23,11 @@ export const queryClient = new QueryClient({
       // the infinite grid that's one request per loaded page, for photos that
       // rarely change.
       refetchOnWindowFocus: false,
+      // 'always': try even when the browser says it's offline. The default
+      // ('online') pauses the request instead, which left the page blank:
+      // no skeleton and no error. Now the fetch fails and the visitor sees
+      // "check your connection".
+      networkMode: 'always',
     },
   },
 })

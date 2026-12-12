@@ -61,7 +61,7 @@ async function request(
     // pass it on as is, or it would look like the visitor is offline.
     if (signal?.aborted) throw error
     // Otherwise fetch() only throws when Unsplash can't be reached (offline, DNS).
-    throw new UnsplashApiError('Could not reach Unsplash — check your connection.', 'network')
+    throw new UnsplashApiError('Could not reach Unsplash. Check your connection.', 'network')
   }
 
   if (!response.ok) {
