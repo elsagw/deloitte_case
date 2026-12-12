@@ -154,7 +154,7 @@ export async function listPhotos(page: number, signal?: AbortSignal): Promise<Ph
   }
 }
 
-/** One photo by id. Only for a direct link: from the grid, the photo is already in the cache. */
+/** One photo by id. Only when it isn't in a cached list: a direct link or a reload. */
 export async function getPhoto(id: string, signal?: AbortSignal): Promise<UnsplashPhoto> {
   // The id comes from the URL, so encode it. Otherwise "../search/photos"
   // could call a different endpoint with our key.

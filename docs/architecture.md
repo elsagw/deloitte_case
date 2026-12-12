@@ -54,6 +54,11 @@ What to notice:
   reading error strings.
 - **The dotted arrow is infinite scroll.** When the grid gets close to its last photo, it asks
   the same query for the next page.
+- **Two kinds of error.** If the first page fails there's nothing to show, so `ErrorState` takes
+  the grid's place. If a later page fails, the photos already loaded stay and the error shows
+  below them. Scrolling stops loading until "Try again", which fetches only the failed page.
+- **Requests that aren't needed are cancelled.** A new search before the old one has answered
+  cancels the old request (TanStack Query's abort `signal`, passed on to `fetch`).
 
 ## 3. Opening a photo: a modal with its own URL
 
@@ -71,6 +76,11 @@ What to notice:
   without any extra request.
 - **A direct link still works.** Without that context, the modal fetches just that one photo
   and closing goes to the start page.
+- **A reload acts like a direct link.** The browser keeps router state across a reload (which
+  search the photo was opened from), but the cache is gone. So `main.tsx` clears that state on
+  startup: after a reload only the photo shows, and closing goes to the start page.
+- **If the photo isn't in the list** (for example the list failed to load), the modal fetches it
+  on its own instead of saying it can't be found.
 
 ## Suggested reading order
 

@@ -9,7 +9,7 @@ direction: down
 
 app: "app/ · wires it all together" {
   App: "App.tsx\nQueryClientProvider + ErrorBoundary + BrowserRouter"
-  QC: "queryClient.ts\nshared cache, 5 min staleTime\nno retry on rate limit"
+  QC: "queryClient.ts\nshared cache, 5 min staleTime\nno retry on rate limit\nno refetch on tab focus"
   Routes: "AppRoutes.tsx\nroutes + routed modal"
   App -> QC
   App -> Routes

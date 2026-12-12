@@ -19,7 +19,8 @@ Client: "unsplashClient" {
 
 Result: "Result" {shape: diamond}
 Skeleton: "Skeleton\nloading"
-Error: "ErrorState\nmessage + Try again"
+Error: "ErrorState\ninstead of the grid\nmessage + Try again"
+ErrorBelow: "ErrorState below the grid\nphotos stay\nTry again = only that page"
 Empty: "EmptyState\nno photos found"
 Grid: "PhotoGrid\nvirtualized masonry"
 Card: "PhotoCard"
@@ -30,8 +31,9 @@ Cache -> Client: "no"
 Client.Trending -> Result: "empty query"
 Client.Search -> Result: "has query"
 Result -> Skeleton: "loading"
-Result -> Error: "error"
+Result -> Error: "error,\nno photos yet"
 Result -> Empty: "0 photos"
 Result -> Grid: "photos"
 Grid -> Card
 Grid -> Query: "near the end:\nfetchNextPage" {style.stroke-dash: 4}
+Grid -> ErrorBelow: "next page fails:\nloading pauses"

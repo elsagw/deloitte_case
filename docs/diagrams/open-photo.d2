@@ -8,7 +8,7 @@ vars: {
 direction: down
 
 Click: "Click a PhotoCard" {shape: oval}
-Direct: "Open a shared link\n/photos/:id directly" {shape: oval}
+Direct: "Open a shared link\nor reload the page" {shape: oval}
 CardLink: "Link to /photos/:id\nstate: backgroundLocation + query"
 
 Routes: "AppRoutes:\nbackgroundLocation set?" {shape: diamond}
@@ -19,7 +19,7 @@ HasQuery: "PhotoModal:\nquery in state?" {shape: diamond}
 Reuse: "usePhotoSearch(query)\nreads the SAME cache as the grid\nno new request, prev/next work"
 Fetch: "usePhoto(id)\nGET /photos/:id\nno prev/next"
 
-Views: "Shows the photo\n(Skeleton · ErrorState · EmptyState\nwhile loading or on error)"
+Views: "Shows the photo\n(Skeleton while loading,\nErrorState on error)"
 
 Close: "Close (Esc, X or backdrop)" {shape: diamond}
 Back: "navigate(-1)\nback to the grid, scroll kept"
@@ -33,8 +33,9 @@ Both -> HasQuery
 Alone -> HasQuery
 HasQuery -> Reuse: "yes"
 HasQuery -> Fetch: "no"
-Reuse -> Views
+Reuse -> Views: "found"
+Reuse -> Fetch: "not in the list"
 Fetch -> Views
 Views -> Close
 Close -> Back: "came from the grid"
-Close -> Home: "direct link"
+Close -> Home: "direct link\nor reload"

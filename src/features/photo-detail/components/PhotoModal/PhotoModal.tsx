@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import type { Location } from 'react-router-dom'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
-import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState'
 import { ErrorState } from '../../../../shared/components/ErrorState/ErrorState'
 import { DownloadIcon } from '../../../../shared/components/DownloadIcon/DownloadIcon'
 import { Skeleton } from '../../../../shared/components/Skeleton/Skeleton'
@@ -37,16 +36,19 @@ export function PhotoModal() {
   const indexInList = photosInList.findIndex((item) => item.id === photoId)
   const photoFromList = indexInList >= 0 ? photosInList[indexInList] : undefined
 
-  // Only used for a direct link, where there's no list to find the photo in.
-  const singlePhotoQuery = usePhoto(photoId, { enabled: !hasListContext })
+  // Fetch the photo on its own when there's no list (a direct link or a
+  // reload), or when it isn't in the list (e.g. the list failed to load).
+  const isListDone = hasListContext && !listQuery.isPending
+  const needsSinglePhoto = !hasListContext || (isListDone && !photoFromList)
+  const singlePhotoQuery = usePhoto(photoId, { enabled: needsSinglePhoto })
 
   const photo: UnsplashPhoto | undefined = photoFromList ?? singlePhotoQuery.data
   const prevPhoto = indexInList > 0 ? photosInList[indexInList - 1] : undefined
   const nextPhoto =
     indexInList >= 0 && indexInList < photosInList.length - 1 ? photosInList[indexInList + 1] : undefined
 
-  const isLoading = hasListContext ? listQuery.isLoading : singlePhotoQuery.isLoading
-  const loadError = !hasListContext ? singlePhotoQuery.error : null
+  const isLoading = (hasListContext && listQuery.isLoading) || (needsSinglePhoto && singlePhotoQuery.isLoading)
+  const loadError = needsSinglePhoto ? singlePhotoQuery.error : null
   const errorKind = loadError instanceof UnsplashApiError ? loadError.kind : 'unknown'
 
   function handleClose() {
@@ -185,8 +187,6 @@ export function PhotoModal() {
         {!isLoading && loadError && (
           <ErrorState kind={errorKind} onRetry={() => singlePhotoQuery.refetch()} />
         )}
-
-        {!isLoading && !loadError && !photo && <EmptyState query={photoId} />}
 
         {photo && (
           <div className={styles.imageWrapper}>

@@ -118,6 +118,23 @@ describe('PhotoModal — opened from the grid', () => {
   })
 })
 
+// The modal has a search to reuse, but the photo isn't in what comes back
+// (e.g. it was further down than page 1). It must still show the photo,
+// never "No results for <photo id>".
+describe('PhotoModal — photo not in the list', () => {
+  it('fetches the photo on its own', async () => {
+    // c9 exists, but isn't on page 1 of "cats".
+    const fetchMock = fakeUnsplash({ trending: TRENDING, search: { cats: [makePhoto('c1')], more: [makePhoto('c9')] } })
+    renderWithProviders(<AppRoutes />, {
+      route: { pathname: '/photos/c9', state: { backgroundLocation: { pathname: '/' }, query: 'cats' } },
+    })
+
+    expect(await screen.findByRole('img', { name: 'photo c9' })).toBeInTheDocument()
+    expect(screen.queryByText(/No results for/)).not.toBeInTheDocument()
+    expect(requestedPaths(fetchMock)).toContain('/photos/c9')
+  })
+})
+
 // A pasted/shared link to /photos/:id: no grid behind it, no list in cache.
 describe('PhotoModal — direct link', () => {
   it('fetches that one photo and shows it with its photographer', async () => {
