@@ -5,7 +5,10 @@ import type { UnsplashPhoto } from '../features/photo-search/api/types'
 // hit the real API: it has a rate limit and can fail for reasons outside our code.
 
 export interface FakeUnsplash {
+  /** Page 1 of the trending feed. */
   trending: UnsplashPhoto[]
+  /** Trending pages after the first (page 2, 3, ...). */
+  moreTrendingPages?: UnsplashPhoto[][]
   search: Record<string, UnsplashPhoto[]>
   /**
    * When set, every request fails with this status (e.g. 403 = rate limit).
@@ -24,7 +27,13 @@ export function fakeUnsplash(api: FakeUnsplash) {
     const url = new URL(String(input))
     if (api.failWithStatus) return new Response('{}', { status: api.failWithStatus })
 
-    if (url.pathname === '/photos') return Response.json(api.trending)
+    if (url.pathname === '/photos') {
+      const pages = [api.trending, ...(api.moreTrendingPages ?? [])]
+      const page = Number(url.searchParams.get('page') ?? '1')
+      // Like the real API: the next page is only announced in the Link header.
+      const headers = page < pages.length ? { Link: '<https://api.unsplash.com/photos>; rel="next"' } : undefined
+      return Response.json(pages[page - 1] ?? [], { headers })
+    }
 
     if (url.pathname === '/search/photos') {
       const results = api.search[url.searchParams.get('query') ?? ''] ?? []
@@ -33,7 +42,7 @@ export function fakeUnsplash(api: FakeUnsplash) {
 
     const singlePhoto = url.pathname.match(/^\/photos\/([^/]+)$/)
     if (singlePhoto) {
-      const all = [...api.trending, ...Object.values(api.search).flat()]
+      const all = [...api.trending, ...(api.moreTrendingPages ?? []).flat(), ...Object.values(api.search).flat()]
       const photo = all.find((candidate) => candidate.id === singlePhoto[1])
       return photo ? Response.json(photo) : new Response('{}', { status: 404 })
     }

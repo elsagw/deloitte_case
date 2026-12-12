@@ -19,6 +19,10 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes — same search stays cached, no refetch
       retry: shouldRetry,
+      // Off: by default, coming back to the tab refetches stale data, and for
+      // the infinite grid that's one request per loaded page, for photos that
+      // rarely change.
+      refetchOnWindowFocus: false,
     },
   },
 })

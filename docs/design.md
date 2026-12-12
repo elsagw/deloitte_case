@@ -33,7 +33,8 @@ Since nothing can be red, the difference has to show in other ways:
 - **No results:** just text. A heading with the search word and a calm line below it. No box
   and no icon.
 - **Error** (network, rate limit): a box with a thicker border, a warning triangle, bolder text
-  and a "Try again" button.
+  and a "Try again" button. If it happens while scrolling for more, the photos already shown
+  stay and the box shows up below them.
 
 This also works for color-blind users, since nothing depends on color.
 
@@ -100,12 +101,16 @@ box closes it, and the cursor turns into a "−" there (the opposite of the "+" 
 keys move between photos and Esc closes.
 
 **On phones (under 700 px):** the same thing, but as a full-screen page. At the top is a row with
-← back, the photographer's name and a download button. There are no arrows; you go back and pick
+← back, the credit and a download button. There are no arrows; you go back and pick
 another photo. A phone has no room for the dark area around the photo, and the arrows ended up
 on top of the white box, white on white.
 
 It isn't a real separate page. Then the grid would rebuild from the top when you go back and
 you'd lose your place. Now the grid stays underneath.
+
+**The credit** reads "Photo by *name* on *Unsplash*", with both linked, as Unsplash's API
+guidelines ask. Both links carry `utm_source` and `utm_medium=referral`, so Unsplash can see the
+visit came from this app. The name is bold, the rest is quieter gray.
 
 **The download button** is light with gray text, so the photo is what stands out. On phones it
 uses the same icon as the photo cards. The gray text is dark enough to read easily (contrast

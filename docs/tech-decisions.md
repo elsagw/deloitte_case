@@ -14,8 +14,14 @@ The Unsplash demo key only allows 50 requests per hour, so I keep the number of 
 - **Search starts on Enter**, not while typing. One search is always one request (see below).
 - **Everything fetched is kept for 5 minutes.** Going back to a search you already made, or
   opening a photo, doesn't make a new request.
+- **No new fetch when you come back to the tab.** TanStack Query does that by default, and for
+  the infinite grid it means one request per loaded page, for photos that rarely change. So it's
+  turned off (`refetchOnWindowFocus: false`).
 - **If the limit runs out**, a clear error message with a "Try again" button shows up, instead
   of a crash or an empty page.
+- **If the next page fails while scrolling**, the photos you already see stay, and the error
+  shows below them. Scrolling doesn't quietly try again; "Try again" fetches only the page that
+  failed. (`refetch()` on an infinite query would fetch every loaded page again.)
 - **No automatic second try when the limit has run out.** A failed request is normally tried
   once more, since a short network hiccup often fixes itself. But if the limit is used up,
   asking again just gives the same error and wastes one more request. So that case skips the
@@ -62,6 +68,14 @@ I **render** only what's visible.
 All data from Unsplash goes through TanStack Query (`useInfiniteQuery`). It handles loading,
 errors, retries, caching and fetching the next page. That's what the case calls "long running
 operations in the background", and I don't have to build it myself.
+
+**Cancelling.** TanStack Query gives every fetch an abort `signal`, and the API client passes it
+on to `fetch`. When an answer is no longer needed, for example a new search starts before the
+old one has answered, or the photo modal closes before its photo has loaded, the request is
+cancelled. A cancelled request isn't shown as "check your connection". To be honest about the
+effect: a request that has already been sent still counts against the rate limit. The gain is
+that old answers aren't handled and the browser doesn't wait for them. The download-tracking
+call is never cancelled, since every download should be counted for the photographer.
 
 No Redux or similar. No state is shared across different parts of the app in a way that would
 need it. The photos live in TanStack Query, and which photo is open lives in the URL.

@@ -129,6 +129,24 @@ describe('PhotoModal — direct link', () => {
     expect(requestedPaths(fetchMock)).toEqual(['/photos/t2'])
   })
 
+  // Unsplash's API guidelines: credit as "Photo by X on Unsplash", and every
+  // link to unsplash.com carries utm_source + utm_medium=referral. Easy to
+  // miss, since the links still work without them.
+  it('credits the photographer and Unsplash, with the referral params on both links', async () => {
+    fakeUnsplash({ trending: TRENDING, search: {} })
+    renderWithProviders(<AppRoutes />, { route: '/photos/t2' })
+
+    const photographer = await screen.findByRole('link', { name: 'Photographer t2' })
+    const unsplash = screen.getByRole('link', { name: 'Unsplash' })
+
+    for (const link of [photographer, unsplash]) {
+      const url = new URL(link.getAttribute('href')!)
+      expect(url.searchParams.get('utm_source')).toBe('photo_search')
+      expect(url.searchParams.get('utm_medium')).toBe('referral')
+    }
+    expect(photographer.closest('p')).toHaveTextContent('Photo by Photographer t2 on Unsplash')
+  })
+
   // There's no grid to go "back" to — closing must land on the start page,
   // not leave the site or do nothing.
   it('closing goes to the start page', async () => {

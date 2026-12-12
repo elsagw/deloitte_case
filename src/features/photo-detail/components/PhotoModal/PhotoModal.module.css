@@ -38,17 +38,28 @@
   padding: var(--space-2) var(--space-2) var(--space-3);
 }
 
-.photographer {
+.credit {
   /* Pushes Download to the far right. (Not justify-content: space-between
      on .header — on mobile the close button is a third flex item, and
-     space-between would strand the name in the middle.) */
-  margin-right: auto;
+     space-between would strand the credit in the middle.) */
+  margin: 0 auto 0 0;
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+
+/* The name is the loudest part of the credit; "Unsplash" stays plain. */
+.photographer,
+.unsplashLink {
   color: var(--color-text);
-  font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
-.photographer:hover {
+.photographer {
+  font-weight: var(--font-weight-bold);
+}
+
+.photographer:hover,
+.unsplashLink:hover {
   text-decoration: underline;
 }
 

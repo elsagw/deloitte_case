@@ -74,6 +74,31 @@ describe('unsplashClient — error mapping', () => {
   })
 })
 
+// TanStack Query cancels requests whose answer is no longer needed (e.g. a
+// new search started). The client must pass the signal on, and a cancelled
+// request must not be mistaken for being offline.
+describe('unsplashClient — cancelling', () => {
+  it('passes the abort signal on to fetch', async () => {
+    const fetchMock = mockFetchResponse({ total_pages: 1, results: [] })
+    const controller = new AbortController()
+
+    await searchPhotos('cats', 1, controller.signal)
+
+    expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal)
+  })
+
+  it('does not report a cancelled request as a network error', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('Aborted', 'AbortError')))
+
+    const result = searchPhotos('cats', 1, controller.signal)
+
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(result).rejects.not.toBeInstanceOf(UnsplashApiError)
+  })
+})
+
 describe('searchPhotos', () => {
   it('requests the given query and page, with the max page size (fewer requests per photo)', async () => {
     const fetchMock = mockFetchResponse({ total_pages: 5, results: [] })

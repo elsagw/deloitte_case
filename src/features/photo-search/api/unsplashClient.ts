@@ -1,6 +1,10 @@
 import type { PhotoPage, UnsplashPhoto } from './types'
 
 const BASE_URL = 'https://api.unsplash.com'
+const UNSPLASH_HOME = 'https://unsplash.com/'
+
+// Sent as utm_source on links to unsplash.com, as their API guidelines require.
+const APP_NAME = 'photo_search'
 
 // Unsplash's max per page: fewer requests under the 50 req/h limit.
 const PER_PAGE = 30
@@ -30,7 +34,11 @@ function requireAccessKey(): string {
   return accessKey
 }
 
-async function request(path: string, params: Record<string, string>): Promise<Response> {
+async function request(
+  path: string,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<Response> {
   const url = new URL(`${BASE_URL}${path}`)
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value)
@@ -46,9 +54,13 @@ async function request(path: string, params: Record<string, string>): Promise<Re
         Authorization: `Client-ID ${accessKey}`,
         'Accept-Version': 'v1',
       },
+      signal,
     })
-  } catch {
-    // fetch() only throws when Unsplash can't be reached at all (offline, DNS).
+  } catch (error) {
+    // Cancelled on purpose (TanStack Query no longer needs the answer):
+    // pass it on as is, or it would look like the visitor is offline.
+    if (signal?.aborted) throw error
+    // Otherwise fetch() only throws when Unsplash can't be reached (offline, DNS).
     throw new UnsplashApiError('Could not reach Unsplash — check your connection.', 'network')
   }
 
@@ -69,12 +81,12 @@ function hasNextPageLink(linkHeader: string | null): boolean {
   return linkHeader.split(',').some((part) => part.includes('rel="next"'))
 }
 
-export async function searchPhotos(query: string, page: number): Promise<PhotoPage> {
-  const response = await request('/search/photos', {
-    query,
-    page: String(page),
-    per_page: String(PER_PAGE),
-  })
+export async function searchPhotos(query: string, page: number, signal?: AbortSignal): Promise<PhotoPage> {
+  const response = await request(
+    '/search/photos',
+    { query, page: String(page), per_page: String(PER_PAGE) },
+    signal,
+  )
   const data = (await response.json()) as { total_pages: number; results: UnsplashPhoto[] }
   return {
     results: data.results,
@@ -106,6 +118,17 @@ export function photoDownloadUrl(photo: UnsplashPhoto): string {
   return url.toString()
 }
 
+/**
+ * A link to unsplash.com with the referral params their API guidelines
+ * require, so Unsplash can see the visit came from this app.
+ */
+export function withUnsplashReferral(link: string = UNSPLASH_HOME): string {
+  const url = new URL(link)
+  url.searchParams.set('utm_source', APP_NAME)
+  url.searchParams.set('utm_medium', 'referral')
+  return url.toString()
+}
+
 /** Registers the download with Unsplash, then saves the file without leaving the page. */
 export function downloadPhoto(photo: UnsplashPhoto): void {
   registerDownload(photo.links.download_location)
@@ -118,12 +141,12 @@ export function downloadPhoto(photo: UnsplashPhoto): void {
 }
 
 /** Trending feed for the start page before anyone searches, most popular first. */
-export async function listPhotos(page: number): Promise<PhotoPage> {
-  const response = await request('/photos', {
-    page: String(page),
-    per_page: String(PER_PAGE),
-    order_by: 'popular',
-  })
+export async function listPhotos(page: number, signal?: AbortSignal): Promise<PhotoPage> {
+  const response = await request(
+    '/photos',
+    { page: String(page), per_page: String(PER_PAGE), order_by: 'popular' },
+    signal,
+  )
   const results = (await response.json()) as UnsplashPhoto[]
   return {
     results,
@@ -132,9 +155,9 @@ export async function listPhotos(page: number): Promise<PhotoPage> {
 }
 
 /** One photo by id. Only for a direct link: from the grid, the photo is already in the cache. */
-export async function getPhoto(id: string): Promise<UnsplashPhoto> {
+export async function getPhoto(id: string, signal?: AbortSignal): Promise<UnsplashPhoto> {
   // The id comes from the URL, so encode it. Otherwise "../search/photos"
   // could call a different endpoint with our key.
-  const response = await request(`/photos/${encodeURIComponent(id)}`, {})
+  const response = await request(`/photos/${encodeURIComponent(id)}`, {}, signal)
   return (await response.json()) as UnsplashPhoto
 }

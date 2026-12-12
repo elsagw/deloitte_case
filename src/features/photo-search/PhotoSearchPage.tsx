@@ -16,11 +16,20 @@ export function PhotoSearchPage() {
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
 
-  const { data, isLoading, isError, error, fetchNextPage, hasNextPage, refetch } = usePhotoSearch(query)
+  const { data, isLoading, isError, error, fetchNextPage, hasNextPage, refetch, isFetchNextPageError } =
+    usePhotoSearch(query)
   const hasInteracted = useHasInteracted()
 
+  const hasData = data !== undefined
   const photos = data?.pages.flatMap((page) => page.results) ?? []
   const errorKind = error instanceof UnsplashApiError ? error.kind : 'unknown'
+
+  // Retry only what failed: a failed next page is fetched again on its own.
+  // refetch() on an infinite query would fetch every loaded page again.
+  function handleRetry() {
+    if (isFetchNextPageError) fetchNextPage()
+    else refetch()
+  }
 
   function handleSearch(value: string) {
     setQuery(value.trim())
@@ -37,17 +46,21 @@ export function PhotoSearchPage() {
       <ThemeRow query={query} onSelect={handleSelectTopic} />
 
       {isLoading && <Skeleton />}
-      {isError && <ErrorState kind={errorKind} onRetry={() => refetch()} />}
-      {!isLoading && !isError && photos.length === 0 && <EmptyState query={query} />}
-      {!isLoading && !isError && photos.length > 0 && (
+      {isError && !hasData && <ErrorState kind={errorKind} onRetry={handleRetry} />}
+      {hasData && photos.length === 0 && <EmptyState query={query} />}
+      {photos.length > 0 && (
         <PhotoGrid
           photos={photos}
-          hasNextPage={Boolean(hasNextPage)}
+          // While a next page has failed, scrolling doesn't try again on its own
+          // (that would quietly use up requests). "Try again" below decides.
+          hasNextPage={Boolean(hasNextPage) && !isFetchNextPageError}
           fetchNextPage={fetchNextPage}
           hasInteracted={hasInteracted}
           query={query}
         />
       )}
+      {/* Photos already loaded stay on screen; the error goes below them. */}
+      {isError && hasData && <ErrorState kind={errorKind} onRetry={handleRetry} />}
     </main>
   )
 }

@@ -9,7 +9,8 @@ interface UsePhotoOptions {
 export function usePhoto(photoId: string, options: UsePhotoOptions = {}) {
   return useQuery({
     queryKey: ['photo', photoId],
-    queryFn: () => getPhoto(photoId),
+    // signal: cancelled if the modal closes before the photo has loaded.
+    queryFn: ({ signal }) => getPhoto(photoId, signal),
     enabled: options.enabled ?? true,
   })
 }

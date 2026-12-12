@@ -6,7 +6,7 @@ import { ErrorState } from '../../../../shared/components/ErrorState/ErrorState'
 import { DownloadIcon } from '../../../../shared/components/DownloadIcon/DownloadIcon'
 import { Skeleton } from '../../../../shared/components/Skeleton/Skeleton'
 import type { UnsplashPhoto } from '../../../photo-search/api/types'
-import { UnsplashApiError, downloadPhoto } from '../../../photo-search/api/unsplashClient'
+import { UnsplashApiError, downloadPhoto, withUnsplashReferral } from '../../../photo-search/api/unsplashClient'
 import { usePhotoSearch } from '../../../photo-search/api/usePhotoSearch'
 import { usePhoto } from '../../api/usePhoto'
 import styles from './PhotoModal.module.css'
@@ -138,14 +138,28 @@ export function PhotoModal() {
 
           {photo && (
             <>
-              <a
-                href={photo.user.links.html}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.photographer}
-              >
-                {photo.user.name}
-              </a>
+              {/* "Photo by X on Unsplash", both linked: the credit Unsplash's
+                  API guidelines ask for. */}
+              <p className={styles.credit}>
+                Photo by{' '}
+                <a
+                  href={withUnsplashReferral(photo.user.links.html)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.photographer}
+                >
+                  {photo.user.name}
+                </a>{' '}
+                on{' '}
+                <a
+                  href={withUnsplashReferral()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.unsplashLink}
+                >
+                  Unsplash
+                </a>
+              </p>
               {/* Text on desktop, the grid's download icon on mobile (CSS
                   picks one). aria-label keeps the accessible name "Download"
                   either way, also when the text is hidden. */}

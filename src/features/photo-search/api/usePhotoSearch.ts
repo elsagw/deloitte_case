@@ -14,7 +14,10 @@ interface UsePhotoSearchOptions {
 export function usePhotoSearch(query: string, options: UsePhotoSearchOptions = {}) {
   return useInfiniteQuery({
     queryKey: ['photos', query],
-    queryFn: ({ pageParam }) => (query === '' ? listPhotos(pageParam) : searchPhotos(query, pageParam)),
+    // signal: TanStack Query cancels the request when the answer is no longer
+    // needed, e.g. a new search starts before this one has answered.
+    queryFn: ({ pageParam, signal }) =>
+      query === '' ? listPhotos(pageParam, signal) : searchPhotos(query, pageParam, signal),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: options.enabled ?? true,

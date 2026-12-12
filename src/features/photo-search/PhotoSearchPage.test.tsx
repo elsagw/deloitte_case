@@ -16,15 +16,31 @@ import { PhotoSearchPage } from './PhotoSearchPage'
 // 2. The masonry grid — masonic measures real layout (ResizeObserver, element
 //    sizes), which jsdom doesn't have; it crashes there. These tests are
 //    about the data flow (query → request → which state is shown), not
-//    layout, so the grid is swapped for a plain list of photo names. The grid
+//    layout, so the grid is swapped for a plain list of photo names, plus a
+//    "Load more" button standing in for scrolling to the end. The grid
 //    itself belongs in a real-browser (E2E) test.
 vi.mock('./components/PhotoGrid/PhotoGrid', () => ({
-  PhotoGrid: ({ photos }: { photos: UnsplashPhoto[] }) => (
-    <ul aria-label="Photos">
-      {photos.map((photo) => (
-        <li key={photo.id}>{photo.alt_description}</li>
-      ))}
-    </ul>
+  PhotoGrid: ({
+    photos,
+    hasNextPage,
+    fetchNextPage,
+  }: {
+    photos: UnsplashPhoto[]
+    hasNextPage: boolean
+    fetchNextPage: () => void
+  }) => (
+    <>
+      <ul aria-label="Photos">
+        {photos.map((photo) => (
+          <li key={photo.id}>{photo.alt_description}</li>
+        ))}
+      </ul>
+      {hasNextPage && (
+        <button type="button" onClick={() => fetchNextPage()}>
+          Load more
+        </button>
+      )}
+    </>
   ),
 }))
 
@@ -114,6 +130,34 @@ describe('PhotoSearchPage', () => {
 
     expect(await screen.findByText('photo t1')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  // Rate limit mid-scroll: the photos already loaded must stay, scrolling must
+  // not quietly retry, and "Try again" must fetch only the failed page, not
+  // every loaded page again (refetch() would).
+  it('when the next page fails, keeps the loaded photos and retries only that page', async () => {
+    const user = userEvent.setup()
+    const api: FakeUnsplash = { trending: [makePhoto('t1')], moreTrendingPages: [[makePhoto('t2')]], search: {} }
+    const fetchMock = fakeUnsplash(api)
+    renderWithProviders(<PhotoSearchPage />)
+    await screen.findByText('photo t1')
+
+    api.failWithStatus = 403
+    await user.click(screen.getByRole('button', { name: 'Load more' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/request limit/i)
+    expect(screen.getByText('photo t1')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
+
+    api.failWithStatus = undefined // the limit has reset
+    const callsBefore = fetchMock.mock.calls.length
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('photo t2')).toBeInTheDocument()
+    expect(screen.getByText('photo t1')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    const retried = fetchMock.mock.calls.slice(callsBefore).map(([input]) => new URL(String(input)))
+    expect(retried.map((url) => url.searchParams.get('page'))).toEqual(['2'])
   })
 
   // Deliberate design (docs/design.md): a topic sets the real search query
