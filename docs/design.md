@@ -4,15 +4,7 @@ How the app looks and behaves, and why.
 
 ## Inspiration
 
-- **unsplash.com.** The same problem, built by the same company as the API, so I started there:
-  search bar and grid right away with no landing page, a masonry grid, photos opening on top of
-  the grid with their own URL, and a topic row under the search bar.
-- **Are.na and Cosmos.** How to keep things simple and calm. That's where the quiet "no results"
-  state comes from, and the topic row as plain text with a line under the selected word instead
-  of boxed buttons.
-
-I didn't copy Unsplash straight off. The topic words are my own, and I left out their extra
-features (sign-in, filters and so on).
+I used **unsplash.com** and **Pinterest** as inspiration for both technical and design choices.
 
 ## Color: only gray
 
