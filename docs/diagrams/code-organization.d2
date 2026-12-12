@@ -20,7 +20,7 @@ features: "features/" {
   detail: "photo-detail" {
     direction: down
     Modal: "PhotoModal\nthe open photo, prev/next, download"
-    PhotoHook: "usePhoto\nfetches one photo (direct link)"
+    PhotoHook: "usePhoto\nfetches one photo\n(direct link or reload)"
     Modal -> PhotoHook
   }
   search: "photo-search" {
@@ -43,7 +43,6 @@ shared: "shared/" {
   States: "Skeleton · EmptyState · ErrorState\nloading, empty and error views"
   Download: "DownloadIcon"
   Boundary: "ErrorBoundary\ncatches crashes, no blank page"
-  Interacted: "useHasInteracted\nfirst click on the page"
 }
 
 app.Routes -> features.search.Page
@@ -53,6 +52,5 @@ features.search.Client -> API
 app.App -> shared.Boundary: {style.stroke-dash: 4}
 features.search.Page -> shared.States: {style.stroke-dash: 4}
 features.detail.Modal -> shared.States: {style.stroke-dash: 4}
-features.search.Page -> shared.Interacted: {style.stroke-dash: 4}
 features.search.UI -> shared.Download: {style.stroke-dash: 4}
 features.detail.Modal -> shared.Download: {style.stroke-dash: 4}

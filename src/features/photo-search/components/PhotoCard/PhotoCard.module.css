@@ -1,9 +1,6 @@
 .card {
   position: relative;
   display: block;
-  /* Deliberately NOT overflow: hidden here — .caption below needs to be able
-     to render past the photo's own edges (e.g. near the top of the card).
-     Clipping happens one level down, in .clip, around the image only. */
   /* The native "zoom in" cursor — a magnifying glass with a "+" — is exactly
      the affordance from docs/design.md, with no custom cursor image needed. */
   cursor: zoom-in;
@@ -102,41 +99,6 @@
   color: var(--color-text);
 }
 
-/* Positioned via --x/--y, set directly on the element style from a
-   mousemove handler (see PhotoCard.tsx) — deliberately not React state, so
-   moving the mouse doesn't trigger a re-render on every pixel. Mounted only
-   after a 4s hover dwell (PhotoCard.tsx), not on plain :hover — a small
-   rounded tag, not a sharp-cornered content element (docs/design.md:
-   content is sharp, UI chrome is rounded, and a tooltip is chrome). */
-.caption {
-  position: absolute;
-  z-index: 2; /* above .link's image */
-  left: var(--x, 0px);
-  top: var(--y, 0px);
-  transform: translate(-50%, -140%);
-  /* Wraps instead of truncating — the full caption is the point, not a
-     clipped "..." preview. */
-  width: max-content;
-  max-width: min(220px, calc(100% - var(--space-4)));
-  padding: var(--space-1) var(--space-2);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  line-height: 1.3;
-  border-radius: 8px;
-  pointer-events: none;
-  animation: captionIn 150ms ease;
-}
-
-@keyframes captionIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Touch screens have no real hover, so the hover-revealed button above
    would be unreachable — show it permanently there instead. (hover: none
    is about the input device, not the screen size: a touch tablet needs
@@ -152,9 +114,5 @@
   .overlay,
   .download {
     transition: none;
-  }
-
-  .caption {
-    animation: none;
   }
 }

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { EmptyState } from '../../shared/components/EmptyState/EmptyState'
 import { ErrorState } from '../../shared/components/ErrorState/ErrorState'
 import { Skeleton } from '../../shared/components/Skeleton/Skeleton'
-import { useHasInteracted } from '../../shared/hooks/useHasInteracted'
 import { usePhotoSearch } from './api/usePhotoSearch'
 import { UnsplashApiError } from './api/unsplashClient'
 import { PhotoGrid } from './components/PhotoGrid/PhotoGrid'
@@ -18,7 +17,6 @@ export function PhotoSearchPage() {
 
   const { data, isLoading, isError, error, fetchNextPage, hasNextPage, refetch, isFetchNextPageError } =
     usePhotoSearch(query)
-  const hasInteracted = useHasInteracted()
 
   const hasData = data !== undefined
   const photos = data?.pages.flatMap((page) => page.results) ?? []
@@ -55,7 +53,6 @@ export function PhotoSearchPage() {
           // (that would quietly use up requests). "Try again" below decides.
           hasNextPage={Boolean(hasNextPage) && !isFetchNextPageError}
           fetchNextPage={fetchNextPage}
-          hasInteracted={hasInteracted}
           query={query}
         />
       )}

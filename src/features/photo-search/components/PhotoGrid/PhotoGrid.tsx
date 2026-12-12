@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Masonry, useInfiniteLoader } from 'masonic'
 import type { UnsplashPhoto } from '../../api/types'
 import { PhotoCard } from '../PhotoCard/PhotoCard'
@@ -7,7 +7,6 @@ interface PhotoGridProps {
   photos: UnsplashPhoto[]
   hasNextPage: boolean
   fetchNextPage: () => Promise<unknown>
-  hasInteracted: boolean
   query: string
 }
 
@@ -16,14 +15,7 @@ interface PhotoGridProps {
 const COLUMN_WIDTH = 240
 const COLUMN_GUTTER = 16 // matches the --space-3 design token
 
-export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted, query }: PhotoGridProps) {
-  // A ref, so renderCard can read the query without depending on it.
-  // Otherwise every new search would remount all cards.
-  const queryRef = useRef(query)
-  useEffect(() => {
-    queryRef.current = query
-  }, [query])
-
+export function PhotoGrid({ photos, hasNextPage, fetchNextPage, query }: PhotoGridProps) {
   // A ref, not isFetchingNextPage: state updates one render late, so two quick
   // calls could both fetch the same page (seen in the network tab).
   const isLoadingRef = useRef(false)
@@ -41,16 +33,15 @@ export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted, q
     { threshold: 6 },
   )
 
-  // masonic needs a stable render component. Memoized on hasInteracted only
-  // (it changes once per session), or every visible card would remount.
+  // masonic needs a stable render component, or every visible card would
+  // remount on each render. It only changes with the query, and a new query
+  // means new photos anyway.
   const renderCard = useMemo(() => {
     function PhotoCardRenderer({ data, width }: { data: UnsplashPhoto; width: number }) {
-      return (
-        <PhotoCard photo={data} width={width} hasInteracted={hasInteracted} query={queryRef.current} />
-      )
+      return <PhotoCard photo={data} width={width} query={query} />
     }
     return PhotoCardRenderer
-  }, [hasInteracted])
+  }, [query])
 
   return (
     <Masonry

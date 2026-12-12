@@ -88,7 +88,7 @@ and Textures. The selected word gets a line under it.
 ## Photo cards
 
 When you hover a card, it darkens a little at the bottom, a download button appears and the
-cursor turns into a "+". Stay a moment and the photo's description shows next to the cursor.
+cursor turns into a "+".
 
 Touch screens have no hover, so there the download button is always visible.
 

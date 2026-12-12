@@ -17,10 +17,10 @@ import { renderWithProviders } from '../../../../test/renderWithProviders'
 vi.mock('../../../photo-search/components/PhotoGrid/PhotoGrid', async () => {
   const { PhotoCard } = await import('../../../photo-search/components/PhotoCard/PhotoCard')
   return {
-    PhotoGrid: ({ photos, query, hasInteracted }: { photos: UnsplashPhoto[]; query: string; hasInteracted: boolean }) => (
+    PhotoGrid: ({ photos, query }: { photos: UnsplashPhoto[]; query: string }) => (
       <div>
         {photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo} width={240} hasInteracted={hasInteracted} query={query} />
+          <PhotoCard key={photo.id} photo={photo} width={240} query={query} />
         ))}
       </div>
     ),
