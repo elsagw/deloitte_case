@@ -43,7 +43,6 @@ shared: "shared/" {
   States: "Skeleton · EmptyState · ErrorState\nloading, empty and error views"
   Download: "DownloadIcon"
   Boundary: "ErrorBoundary\ncatches crashes, no blank page"
-  Debounce: "useDebouncedValue\nwaits 400 ms"
   Interacted: "useHasInteracted\nfirst click on the page"
 }
 
@@ -55,6 +54,5 @@ app.App -> shared.Boundary: {style.stroke-dash: 4}
 features.search.Page -> shared.States: {style.stroke-dash: 4}
 features.detail.Modal -> shared.States: {style.stroke-dash: 4}
 features.search.Page -> shared.Interacted: {style.stroke-dash: 4}
-features.search.Hook -> shared.Debounce: {style.stroke-dash: 4}
 features.search.UI -> shared.Download: {style.stroke-dash: 4}
 features.detail.Modal -> shared.Download: {style.stroke-dash: 4}

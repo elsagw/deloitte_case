@@ -18,7 +18,7 @@ const COLUMN_GUTTER = 16 // matches the --space-3 design token
 
 export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted, query }: PhotoGridProps) {
   // A ref, so renderCard can read the query without depending on it.
-  // Otherwise every keystroke would remount all cards.
+  // Otherwise every new search would remount all cards.
   const queryRef = useRef(query)
   useEffect(() => {
     queryRef.current = query

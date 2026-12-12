@@ -18,14 +18,10 @@
 - **Every 403 error is treated as "the limit ran out".** Unsplash also sends 403 for some key
   problems. But with a demo key, a used-up limit is by far the most common reason, so the app
   shows that message. This was a choice I made on purpose, and it's noted in the code.
-- **Clicking a topic also waits 400 ms.** The wait is there so typing doesn't send a request for
-  every letter. A click is only one request, so it doesn't need the wait, but it gets it anyway
-  because both go through the same code. You barely notice it.
 
 ## With more time
 
 - **Let the arrows fetch more photos** when you reach the end of what's loaded.
-- **Skip the 400 ms wait when you click a topic**, and only wait when you type.
 - **A focus trap in the modal**, so Tab only moves between the controls inside it.
 - **End-to-end tests in a real browser** (for example Playwright) for the grid and scrolling,
   which the current test environment can't measure.

@@ -1,14 +1,19 @@
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { useRef, useState } from 'react'
 import styles from './SearchBar.module.css'
 
 interface SearchBarProps {
   value: string
   onChange: (value: string) => void
+  /** Called on Enter (or the clear button), not on every keystroke. */
+  onSearch: (value: string) => void
 }
 
-/** Plain controlled input. Debouncing lives in usePhotoSearch, so this stays easy to test. */
-export function SearchBar({ value, onChange }: SearchBarProps) {
+/**
+ * A real <form>, so Enter, the mobile keyboard's search key and screen
+ * readers all work without custom key handling.
+ */
+export function SearchBar({ value, onChange, onSearch }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   // Focus ring for keyboard only. :focus-visible is always true on text inputs,
   // even after a click, so we track mousedown ourselves.
@@ -22,8 +27,16 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
     onChange(event.target.value)
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    onSearch(value)
+    // Closes the keyboard on mobile, so the results aren't hidden behind it.
+    inputRef.current?.blur()
+  }
+
   function handleClear() {
     onChange('')
+    onSearch('')
     inputRef.current?.focus()
   }
 
@@ -51,9 +64,11 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   }
 
   return (
-    <div
+    <form
+      role="search"
       className={showFocusRing ? `${styles.wrapper} ${styles.wrapperFocusRing}` : styles.wrapper}
       onMouseDown={handlePointerDown}
+      onSubmit={handleSubmit}
     >
       <svg
         className={styles.icon}
@@ -75,6 +90,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
       <input
         ref={inputRef}
         type="search"
+        enterKeyHint="search"
         className={styles.input}
         value={value}
         onChange={handleChange}
@@ -99,6 +115,6 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
           </svg>
         </button>
       )}
-    </div>
+    </form>
   )
 }

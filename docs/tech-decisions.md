@@ -11,8 +11,7 @@ the grid gets close to the last photos it has (`masonic`'s `useInfiniteLoader`).
 The Unsplash demo key only allows 50 requests per hour, so I keep the number of requests down:
 
 - **30 photos per request**, the most the API allows.
-- **Search waits 400 ms** after you stop typing. Typing "cats" makes one request, not four
-  ("c", "ca", "cat", "cats").
+- **Search starts on Enter**, not while typing. One search is always one request (see below).
 - **Everything fetched is kept for 5 minutes.** Going back to a search you already made, or
   opening a photo, doesn't make a new request.
 - **If the limit runs out**, a clear error message with a "Try again" button shows up, instead
@@ -21,6 +20,22 @@ The Unsplash demo key only allows 50 requests per hour, so I keep the number of 
   once more, since a short network hiccup often fixes itself. But if the limit is used up,
   asking again just gives the same error and wastes one more request. So that case skips the
   second try. Not retrying "you're not allowed" errors is common practice.
+
+## Search on Enter, not while typing
+
+The assignment asks for a search bar, not for search-as-you-type, so this was my choice.
+
+- **One search, one request.** Searching while typing usually waits for a short pause (called
+  debounce, often 300–500 ms). But it depends on how fast you type: someone who pauses
+  mid-word sends a search for half a word that nobody asked for. With Enter, the number of
+  requests doesn't depend on typing speed, which matters with 50 requests per hour.
+- **The photos only change when you ask for it**, not while you're still typing.
+- **A real `<form role="search">`.** Enter, the search key on a phone's keyboard and screen
+  readers all work without custom key handling. After a search the box loses focus, so the
+  phone's keyboard closes and the photos are visible.
+- **Simpler code.** No timer, and topics no longer wait 400 ms: a click searches right away.
+- **The trade-off:** one extra key press, and no results while you type. Both are common;
+  search-as-you-type fits better when requests are cheap.
 
 ## If something crashes
 
@@ -72,12 +87,12 @@ the app isn't published anywhere (see `limitations.md`).
 
 The focus is on **integration tests**: a whole page with real components, where only the network
 is faked. They show that the pieces work together, the same way a user uses the app. Unit tests
-are for small pieces of logic that are easier to test on their own: the API client, the
-debounce, the retry rule and the error boundary (a crash can't be triggered by clicking around).
+are for small pieces of logic that are easier to test on their own: the API client, the retry
+rule and the error boundary (a crash can't be triggered by clicking around).
 
 **What gets a test:** would I notice the bug right away just by clicking around? Then no test.
 Otherwise, yes. That's why there are tests for things like the rate limit, being offline, the
-last page, "cats" making only one request, and the focus ring, but not for a photo opening when
+last page, typing only searching on Enter, and the focus ring, but not for a photo opening when
 you click it.
 
 **What's faked:**
@@ -89,8 +104,8 @@ you click it.
   (jsdom) can't do. The page tests are about the data flow, so the grid is swapped for a plain
   list.
 
-To check that the tests actually catch bugs, I added bugs on purpose (like removing the
-debounce). Every bug turned at least one test red.
+To check that the tests actually catch bugs, I added bugs on purpose (like searching on every
+key press instead of on Enter). Every bug turned at least one test red.
 
 ## CI
 

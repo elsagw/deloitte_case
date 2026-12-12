@@ -36,9 +36,9 @@ console only, so nothing about how the app is built is shown to visitors.
 All network calls go through **one file**, `unsplashClient.ts`. Components never call `fetch`
 themselves. That keeps API details (the key, error types, pagination) in one place.
 
-## 2. Searching: from keystroke to photos on screen
+## 2. Searching: from Enter to photos on screen
 
-![Searching: from keystroke to photos on screen](./media/search-flow.svg)
+![Searching: from Enter to photos on screen](./media/search-flow.svg)
 
 <sub>Source: [`diagrams/search-flow.d2`](./diagrams/search-flow.d2)</sub>
 
@@ -46,7 +46,7 @@ What to notice:
 
 - **One hook for both trending and search.** An empty query shows popular photos, a real query
   searches. The grid never needs to know which one it got.
-- **The rate limit shapes the flow.** The 400 ms wait, the 5-minute cache and 30 photos per
+- **The rate limit shapes the flow.** Searching on Enter, the 5-minute cache and 30 photos per
   request all exist to stay under Unsplash's 50 requests per hour (see
   [tech-decisions.md](./tech-decisions.md)).
 - **Errors are typed.** `unsplashClient` throws an `UnsplashApiError` with a `kind`

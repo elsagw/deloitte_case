@@ -16,7 +16,7 @@ function ControlledSearchBar() {
   return (
     <>
       <button type="button">Before</button>
-      <SearchBar value={value} onChange={setValue} />
+      <SearchBar value={value} onChange={setValue} onSearch={() => {}} />
     </>
   )
 }

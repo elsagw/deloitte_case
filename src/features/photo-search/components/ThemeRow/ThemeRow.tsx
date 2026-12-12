@@ -3,8 +3,8 @@ import styles from './ThemeRow.module.css'
 
 interface ThemeRowProps {
   /**
-   * The active search query (topic or typed text). Using this one value turns
-   * "Trending" off when the visitor types, and back on when they clear it.
+   * The searched query (a topic or a submitted search). The topic that
+   * matches it is underlined, and an empty query means Trending.
    */
   query: string
   onSelect: (topic: string | null) => void
@@ -29,7 +29,7 @@ const TOPICS: Topic[] = [
 
 /**
  * A topic sets the search without writing it into the search box. It uses
- * the same search path as typing, so nothing else needs special cases.
+ * the same search path as the search bar, so nothing else needs special cases.
  */
 export function ThemeRow({ query, onSelect }: ThemeRowProps) {
   const normalizedQuery = query.trim().toLowerCase()

@@ -11,11 +11,10 @@ import { ThemeRow } from './components/ThemeRow/ThemeRow'
 import styles from './PhotoSearchPage.module.css'
 
 export function PhotoSearchPage() {
-  // Two states, so a clicked topic never shows up in the search box.
-  // activeTopic wins when set; null means Trending.
+  // What's in the box vs. what's been searched: the photos only change on
+  // Enter or a topic click, and a clicked topic is never written into the box.
   const [searchInput, setSearchInput] = useState('')
-  const [activeTopic, setActiveTopic] = useState<string | null>(null)
-  const query = activeTopic ?? searchInput
+  const [query, setQuery] = useState('')
 
   const { data, isLoading, isError, error, fetchNextPage, hasNextPage, refetch } = usePhotoSearch(query)
   const hasInteracted = useHasInteracted()
@@ -23,20 +22,18 @@ export function PhotoSearchPage() {
   const photos = data?.pages.flatMap((page) => page.results) ?? []
   const errorKind = error instanceof UnsplashApiError ? error.kind : 'unknown'
 
-  function handleSearchInputChange(value: string) {
-    setSearchInput(value)
-    // Typing switches to free search, so clear the topic.
-    setActiveTopic(null)
+  function handleSearch(value: string) {
+    setQuery(value.trim())
   }
 
   function handleSelectTopic(topic: string | null) {
-    setActiveTopic(topic)
+    setQuery(topic ?? '')
     setSearchInput('')
   }
 
   return (
     <main className={styles.page}>
-      <SearchBar value={searchInput} onChange={handleSearchInputChange} />
+      <SearchBar value={searchInput} onChange={setSearchInput} onSearch={handleSearch} />
       <ThemeRow query={query} onSelect={handleSelectTopic} />
 
       {isLoading && <Skeleton />}

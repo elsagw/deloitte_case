@@ -53,15 +53,19 @@ describe('PhotoSearchPage', () => {
     expect(topic('Trending')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  // The debounce, proven end to end: typing "cats" fast sends ONE request
-  // for "cats" — not one each for "c", "ca", "cat" (rate limit, 50 req/h).
-  it('typing a search sends one request for the whole word, then shows the results', async () => {
+  // Rate limit (50 req/h): typing sends nothing, Enter sends ONE request
+  // for the whole word — however fast or slow it was typed.
+  it('searches only on Enter, with one request for the whole word', async () => {
     const user = userEvent.setup()
     const fetchMock = fakeUnsplash({ trending: [makePhoto('t1')], search: { cats: [makePhoto('c1')] } })
     renderWithProviders(<PhotoSearchPage />)
     await screen.findByText('photo t1')
 
     await user.type(searchBox(), 'cats')
+    expect(searchedQueries(fetchMock)).toEqual([])
+    expect(screen.getByText('photo t1')).toBeInTheDocument()
+
+    await user.keyboard('{Enter}')
 
     expect(await screen.findByText('photo c1')).toBeInTheDocument()
     expect(searchedQueries(fetchMock)).toEqual(['cats'])
@@ -74,7 +78,7 @@ describe('PhotoSearchPage', () => {
     renderWithProviders(<PhotoSearchPage />)
     await screen.findByText('photo t1')
 
-    await user.type(searchBox(), 'xqzpl')
+    await user.type(searchBox(), 'xqzpl{Enter}')
 
     expect(await screen.findByRole('status')).toHaveTextContent('No results for “xqzpl”')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -116,7 +120,7 @@ describe('PhotoSearchPage', () => {
     expect(topic('Trending')).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('typing after choosing a topic switches to the typed search and deactivates the topic', async () => {
+  it('searching after choosing a topic switches to the typed search and deactivates the topic', async () => {
     const user = userEvent.setup()
     fakeUnsplash({
       trending: [makePhoto('t1')],
@@ -126,7 +130,7 @@ describe('PhotoSearchPage', () => {
     await user.click(topic('Nature'))
     await screen.findByText('photo n1')
 
-    await user.type(searchBox(), 'cats')
+    await user.type(searchBox(), 'cats{Enter}')
 
     expect(await screen.findByText('photo c1')).toBeInTheDocument()
     expect(topic('Nature')).toHaveAttribute('aria-pressed', 'false')
@@ -136,7 +140,7 @@ describe('PhotoSearchPage', () => {
     const user = userEvent.setup()
     fakeUnsplash({ trending: [makePhoto('t1')], search: { cats: [makePhoto('c1')] } })
     renderWithProviders(<PhotoSearchPage />)
-    await user.type(searchBox(), 'cats')
+    await user.type(searchBox(), 'cats{Enter}')
     await screen.findByText('photo c1')
 
     await user.click(screen.getByRole('button', { name: 'Clear search' }))

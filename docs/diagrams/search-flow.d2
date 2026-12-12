@@ -1,4 +1,4 @@
-# Diagram 2 in docs/architecture.md: from keystroke to photos on screen.
+# Diagram 2 in docs/architecture.md: from Enter to photos on screen.
 # Render: npm run diagrams
 vars: {
   d2-config: {
@@ -7,9 +7,8 @@ vars: {
 }
 direction: down
 
-User: "User types\nor clicks a topic" {shape: oval}
-Page: "PhotoSearchPage\nquery = activeTopic ?? searchInput"
-Debounce: "useDebouncedValue\nwaits 400 ms"
+User: "User presses Enter\nor clicks a topic" {shape: oval}
+Page: "PhotoSearchPage\nquery = searched text or topic"
 Query: "usePhotoSearch\nuseInfiniteQuery, key ['photos', query]"
 Cache: "In cache and\nyounger than 5 min?" {shape: diamond}
 
@@ -25,7 +24,7 @@ Empty: "EmptyState\nno photos found"
 Grid: "PhotoGrid\nvirtualized masonry"
 Card: "PhotoCard"
 
-User -> Page -> Debounce -> Query -> Cache
+User -> Page -> Query -> Cache
 Cache -> Result: "yes"
 Cache -> Client: "no"
 Client.Trending -> Result: "empty query"

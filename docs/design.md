@@ -69,8 +69,8 @@ Under the search bar are suggestions: Trending, Nature, Architecture, Street, Mi
 and Textures. The selected word gets a line under it.
 
 - Clicking a topic searches for it, but the word isn't typed into the search bar. The line is
-  the only thing that shows what's selected. Typing something yourself removes the line.
-- It uses the same search as typing. There's no separate code for topics.
+  the only thing that shows what's selected. Searching for something yourself removes the line.
+- It uses the same search as the search bar. There's no separate code for topics.
 - The space between the words is part of the buttons, so the buttons touch. The mouse is
   always over a button, instead of the cursor flickering between pointer and arrow in the
   gaps.
