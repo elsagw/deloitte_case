@@ -1,4 +1,5 @@
 # Diagram 1 in docs/architecture.md: how the code is organized.
+# Each box is one file. Plain building blocks (icons) are left out.
 # Render: npm run diagrams
 vars: {
   d2-config: {
@@ -7,29 +8,35 @@ vars: {
 }
 direction: down
 
-app: "app/ · wires it all together" {
-  App: "App.tsx\nQueryClientProvider + ErrorBoundary + BrowserRouter"
-  QC: "queryClient.ts\nshared cache, 5 min staleTime\nno retry on rate limit\nno refetch on tab focus"
-  Routes: "AppRoutes.tsx\nroutes + routed modal"
+app: "app/" {
+  App: "App.tsx"
+  QC: "queryClient.ts"
+  Routes: "AppRoutes.tsx"
   App -> QC
   App -> Routes
 }
 
 features: "features/" {
   direction: right
-  detail: "photo-detail" {
+  detail: "photo-detail/" {
     direction: down
-    Modal: "PhotoModal\nthe open photo, prev/next, download"
-    PhotoHook: "usePhoto\nfetches one photo\n(direct link or reload)"
+    Modal: "PhotoModal.tsx"
+    PhotoHook: "usePhoto.ts"
     Modal -> PhotoHook
   }
-  search: "photo-search" {
+  search: "photo-search/" {
     direction: down
-    Page: "PhotoSearchPage\nthe start page"
-    UI: "SearchBar · ThemeRow\nPhotoGrid · PhotoCard"
-    Hook: "usePhotoSearch\ntrending or search, page by page"
-    Client: "unsplashClient\nthe only file that calls Unsplash"
-    Page -> UI
+    Page: "PhotoSearchPage.tsx"
+    SearchBar: "SearchBar.tsx"
+    ThemeRow: "ThemeRow.tsx"
+    Grid: "PhotoGrid.tsx"
+    Card: "PhotoCard.tsx"
+    Hook: "usePhotoSearch.ts"
+    Client: "unsplashClient.ts"
+    Page -> SearchBar
+    Page -> ThemeRow
+    Page -> Grid
+    Grid -> Card
     Page -> Hook
     Hook -> Client
   }
@@ -40,9 +47,11 @@ features: "features/" {
 API: "Unsplash API" {shape: cylinder}
 
 shared: "shared/" {
-  States: "Skeleton · EmptyState · ErrorState\nloading, empty and error views"
-  Download: "DownloadIcon"
-  Boundary: "ErrorBoundary\ncatches crashes, no blank page"
+  direction: right
+  Boundary: "ErrorBoundary.tsx"
+  Error: "ErrorState.tsx"
+  Empty: "EmptyState.tsx"
+  Skeleton: "Skeleton.tsx"
 }
 
 app.Routes -> features.search.Page
@@ -50,7 +59,8 @@ app.Routes -> features.detail.Modal
 features.search.Client -> API
 
 app.App -> shared.Boundary: {style.stroke-dash: 4}
-features.search.Page -> shared.States: {style.stroke-dash: 4}
-features.detail.Modal -> shared.States: {style.stroke-dash: 4}
-features.search.UI -> shared.Download: {style.stroke-dash: 4}
-features.detail.Modal -> shared.Download: {style.stroke-dash: 4}
+features.search.Page -> shared.Skeleton: {style.stroke-dash: 4}
+features.search.Page -> shared.Empty: {style.stroke-dash: 4}
+features.search.Page -> shared.Error: {style.stroke-dash: 4}
+features.detail.Modal -> shared.Skeleton: {style.stroke-dash: 4}
+features.detail.Modal -> shared.Error: {style.stroke-dash: 4}

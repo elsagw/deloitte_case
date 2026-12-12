@@ -11,6 +11,7 @@ The diagrams are drawn with [D2](https://d2lang.com) from the text files in
 
 <sub>Source: [`diagrams/code-organization.d2`](./diagrams/code-organization.d2)</sub>
 
+Each box is a file. Plain building blocks like icons are left out.
 **Solid arrow:** renders or calls. **Dashed arrow:** uses something from `shared/`.
 
 Code is grouped by **feature** (search, photo detail), not by type, so a feature can be read or
