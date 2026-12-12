@@ -13,7 +13,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  /* Photographs are always sharp-cornered (docs/design.md, "Corners") — this
+  /* Photographs are always sharp-cornered (docs/design.md, "Look") — this
      is content, never rounded like the search bar or buttons. */
   border-radius: var(--radius-content);
 }

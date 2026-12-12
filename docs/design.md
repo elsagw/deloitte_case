@@ -8,110 +8,49 @@ I used **unsplash.com** and **Pinterest** as inspiration for both technical and 
 
 ## Color: only gray
 
-No accent color at all. The photos bring all the color, and the rest of the app shouldn't
-compete with them. All colors live in `src/shared/styles/tokens.css`.
-
-| | Color |
-|---|---|
-| Text | `#121212` |
-| Background | `#FAFAF9` |
-| Gray text | `#6B6B6B` |
-| Lines | `#E2E2E0` |
+No accent color: the photos bring the color, and the app shouldn't compete with them. All colors
+are in `src/shared/styles/tokens.css`.
 
 ### Error vs. no results, without color
 
-Since nothing can be red, the difference has to show in other ways:
+- **No results:** calm text only, no box or icon.
+- **Error:** a box with a thicker border, a warning icon and a "Try again" button.
 
-- **No results:** just text. A heading with the search word and a calm line below it. No box
-  and no icon.
-- **Error** (network, rate limit): a box with a thicker border, a warning triangle, bolder text
-  and a "Try again" button. If it happens while scrolling for more, the photos already shown
-  stay and the box shows up below them.
-
-This also works for color-blind users, since nothing depends on color.
+Nothing depends on color, which also works for color-blind users.
 
 ### Focus ring
 
-It only shows when you use the keyboard, not when you click. For the search bar, CSS
-(`:focus-visible`) isn't enough, because browsers always show the ring in text fields. So there's
-a small check in `SearchBar.tsx` that tells whether focus came from a click or from Tab.
+It shows for keyboard users, not on a mouse click. On a photo the ring is two-toned and drawn
+inside the edge, so it shows on both dark and light photos.
 
-On a photo the ring is drawn just inside its edge, in two tones (dark and light), so it shows on
-both dark and light photos. When a photo or its download button has keyboard focus, the card
-looks the same as on hover: darker at the bottom, with the download button visible.
+## Look
 
-## Font
-
-One font, **Lato**. Headings and body text differ by weight instead of using a second font. The
-font is bundled with the project (`@fontsource/lato`), so it isn't loaded from Google.
-
-## Corners
-
-**Photos have sharp corners, everything you can click is rounded** (search bar, buttons, the
-modal). A photo is a sharp rectangle, and all the controls share the same rounded look, so you
-can tell right away what's content and what's clickable.
+- **One font, Lato**, bundled with the app instead of loaded from Google.
+- **Photos have sharp corners, everything clickable is rounded**, so content and controls are
+  easy to tell apart.
+- **The name, Photo Search,** says what it does. Unsplash doesn't want app names that sound like
+  theirs.
 
 ## Start page and grid
 
-- Search bar at the top, photos right below. Before you search, popular photos ("Trending")
-  show, so the page is never empty.
-- The magnifying glass is a button. With text in the box it searches, like Enter. With an
-  empty box it puts the cursor in the box, so you can start typing.
-- Masonry grid: each photo keeps its own proportions, so nothing gets cropped oddly. 4 columns
-  on desktop, 2 on tablet and 1 on phone.
-- While photos load, gray boxes in the shape of the grid (skeletons) show instead of a spinner,
-  so the page doesn't jump when the photos arrive.
+- Search bar at the top, and popular photos ("Trending") right away, so the page is never empty.
+- Masonry grid: every photo keeps its own shape. About 4 columns on desktop, 2 on tablet and 1 on
+  a phone.
+- Gray boxes in the shape of the grid (skeletons) while loading, so the page doesn't jump.
+- Hovering a photo darkens it a little and shows a download button. On touch screens the button
+  is always visible.
 
 ## The topic row
 
-Under the search bar are suggestions: Trending, Nature, Architecture, Street, Minimal, Portraits
-and Textures. The selected word gets a line under it.
-
-- Clicking a topic searches for it, but the word isn't typed into the search bar. The line is
-  the only thing that shows what's selected. Searching for something yourself removes the line.
-- It uses the same search as the search bar. There's no separate code for topics.
-- The space between the words is part of the buttons, so the buttons touch. The mouse is
-  always over a button, instead of the cursor flickering between pointer and arrow in the
-  gaps.
-- **On narrow screens** the row scrolls sideways. The scrollbar is hidden, so the edge fades out
-  on the side where there are more words. Without that, the row stopped mid-word and looked
-  broken. On phones the row runs all the way to the screen edge.
-
-## Photo cards
-
-When you hover a card, it darkens a little at the bottom, a download button appears and the
-cursor turns into a "+".
-
-Touch screens have no hover, so there the download button is always visible.
+Shortcuts under the search bar (Nature, Street and so on). A topic searches without being typed
+into the box, and a line marks the selected one. It uses the same search as the search bar. On
+narrow screens the row scrolls sideways, with a faded edge where there's more.
 
 ## An open photo
 
-**On desktop:** a white box of fixed size in the middle of a dark background. The box is the
-same size whatever the photo, like on unsplash.com, and the photo fits inside it. The arrows and
-the close button sit in the dark area, not on top of the photo. Clicking anywhere outside the
-box closes it, and the cursor turns into a "−" there (the opposite of the "+" in the grid). Arrow
-keys move between photos and Esc closes.
-
-**On phones (under 700 px):** the same thing, but as a full-screen page. At the top is a row with
-← back, the credit and a download button. There are no arrows; you go back and pick
-another photo. A phone has no room for the dark area around the photo, and the arrows ended up
-on top of the white box, white on white.
-
-It isn't a real separate page. Then the grid would rebuild from the top when you go back and
-you'd lose your place. Now the grid stays underneath.
-
-**The credit** reads "Photo by *name* on *Unsplash*", with both linked, as Unsplash's API
-guidelines ask. Both links carry `utm_source` and `utm_medium=referral`, so Unsplash can see the
-visit came from this app. The name is bold, the rest is quieter gray.
-
-**The download button** is light with gray text, so the photo is what stands out. On phones it
-uses the same icon as the photo cards. The gray text is dark enough to read easily (contrast
-5.1:1, the requirement is 4.5:1).
-
-## Name and icon
-
-The app is called **Photo Search**, which says what it does. Unsplash doesn't want apps using
-their API to have names that sound like Unsplash.
-
-The tab icon is four boxes of different heights, a tiny version of the grid. It's black and
-turns white in dark mode.
+- **Desktop:** a fixed-size white box on a dark background, with the arrows and the close button
+  outside the photo. Arrow keys step through the photos; Esc or a click outside closes.
+- **Phones:** the same route as a full-screen page, with ← back, the credit and download. No
+  arrows, since there's no room.
+- **Credit:** "Photo by *name* on *Unsplash*", both linked with `utm_source`, as Unsplash's API
+  guidelines ask.
