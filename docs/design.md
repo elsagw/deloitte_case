@@ -43,6 +43,10 @@ It only shows when you use the keyboard, not when you click. For the search bar,
 (`:focus-visible`) isn't enough, because browsers always show the ring in text fields. So there's
 a small check in `SearchBar.tsx` that tells whether focus came from a click or from Tab.
 
+On a photo the ring is drawn just inside its edge, in two tones (dark and light), so it shows on
+both dark and light photos. When a photo or its download button has keyboard focus, the card
+looks the same as on hover: darker at the bottom, with the download button visible.
+
 ## Font
 
 One font, **Lato**. Headings and body text differ by weight instead of using a second font. The
@@ -58,6 +62,8 @@ can tell right away what's content and what's clickable.
 
 - Search bar at the top, photos right below. Before you search, popular photos ("Trending")
   show, so the page is never empty.
+- The magnifying glass is a button. With text in the box it searches, like Enter. With an
+  empty box it puts the cursor in the box, so you can start typing.
 - Masonry grid: each photo keeps its own proportions, so nothing gets cropped oddly. 4 columns
   on desktop, 2 on tablet and 1 on phone.
 - While photos load, gray boxes in the shape of the grid (skeletons) show instead of a spinner,

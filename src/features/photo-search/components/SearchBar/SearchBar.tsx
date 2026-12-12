@@ -27,11 +27,22 @@ export function SearchBar({ value, onChange, onSearch }: SearchBarProps) {
     onChange(event.target.value)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function search() {
     onSearch(value)
     // Closes the keyboard on mobile, so the results aren't hidden behind it.
     inputRef.current?.blur()
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    search()
+  }
+
+  // Not a submit button: with an empty box it should move the cursor into
+  // the box, not search (which would show Trending).
+  function handleSearchButtonClick() {
+    if (value.trim() === '') inputRef.current?.focus()
+    else search()
   }
 
   function handleClear() {
@@ -70,23 +81,28 @@ export function SearchBar({ value, onChange, onSearch }: SearchBarProps) {
       onMouseDown={handlePointerDown}
       onSubmit={handleSubmit}
     >
-      <svg
-        className={styles.icon}
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
+      {/* Skipped by Tab (tabIndex -1), so Tab lands in the box first. Keyboard
+          users search with Enter, and screen readers still find the button. */}
+      <button
+        type="button"
+        tabIndex={-1}
+        className={styles.searchButton}
+        onClick={handleSearchButtonClick}
+        aria-label="Search"
       >
-        <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-        <line
-          x1="21"
-          y1="21"
-          x2="16.65"
-          y2="16.65"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+          <line
+            x1="21"
+            y1="21"
+            x2="16.65"
+            y2="16.65"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
       <input
         ref={inputRef}
         type="search"

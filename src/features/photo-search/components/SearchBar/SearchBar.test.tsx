@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { SearchBar } from './SearchBar'
 import styles from './SearchBar.module.css'
 
-// Only the focus ring is tested here — it's custom logic (CSS :focus-visible
-// can't do it for text inputs, see SearchBar.tsx) and it's the one behavior
-// you would NOT notice by clicking around with a mouse. Typing and the clear
-// button are covered by the PhotoSearchPage integration tests instead.
+// Typing, Enter and the clear button are covered by the PhotoSearchPage
+// integration tests. This file covers what you would NOT notice by clicking
+// around: the magnifying glass with an empty box, and the custom focus ring
+// (CSS :focus-visible can't do it for text inputs, see SearchBar.tsx).
 
 // SearchBar is controlled — wrap it in real state, as PhotoSearchPage does.
 function ControlledSearchBar() {
@@ -26,13 +26,28 @@ function getWrapper() {
   return screen.getByRole('searchbox', { name: /search for images/i }).parentElement!
 }
 
+describe('SearchBar magnifying glass', () => {
+  // With an empty box the glass must move the cursor into the box, not
+  // search (which would show Trending). Easy to break, e.g. with type="submit".
+  it('with an empty box, puts the cursor in the box instead of searching', async () => {
+    const user = userEvent.setup()
+    const onSearch = vi.fn()
+    render(<SearchBar value="" onChange={() => {}} onSearch={onSearch} />)
+
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+    expect(onSearch).not.toHaveBeenCalled()
+  })
+})
+
 describe('SearchBar focus ring', () => {
   it('shows when the search box is reached with the keyboard (Tab)', async () => {
     const user = userEvent.setup()
     render(<ControlledSearchBar />)
 
     await user.tab() // → "Before" button
-    await user.tab() // → search box
+    await user.tab() // → search box (the magnifying glass is skipped)
 
     expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(getWrapper()).toHaveClass(styles.wrapperFocusRing)

@@ -71,6 +71,19 @@ describe('PhotoSearchPage', () => {
     expect(searchedQueries(fetchMock)).toEqual(['cats'])
   })
 
+  it('clicking the magnifying glass searches for what is typed, like Enter', async () => {
+    const user = userEvent.setup()
+    const fetchMock = fakeUnsplash({ trending: [makePhoto('t1')], search: { cats: [makePhoto('c1')] } })
+    renderWithProviders(<PhotoSearchPage />)
+    await screen.findByText('photo t1')
+
+    await user.type(searchBox(), 'cats')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(await screen.findByText('photo c1')).toBeInTheDocument()
+    expect(searchedQueries(fetchMock)).toEqual(['cats'])
+  })
+
   // "What happens when a search does not result in any data?" (case brief)
   it('shows a calm "no results" message — not an error — when nothing matches', async () => {
     const user = userEvent.setup()

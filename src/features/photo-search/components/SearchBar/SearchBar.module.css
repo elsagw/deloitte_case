@@ -10,22 +10,38 @@
   border-radius: var(--radius-chrome-pill);
 }
 
-/* Focus ring lives on the pill, not the bare input — and only when
-   .wrapperFocusRing is applied, which SearchBar.tsx only does for a
-   keyboard-driven focus, not a mouse click. Can't do this in pure CSS:
-   browsers treat text inputs as :focus-visible regardless of how they were
-   focused (confirmed live — :focus-within and :has(:focus-visible) both
-   showed the ring on a plain click too). */
+/* Focus ring on the pill, only when SearchBar.tsx adds .wrapperFocusRing:
+   keyboard focus, not a mouse click. Plain CSS can't do this, because
+   browsers treat text inputs as :focus-visible even after a click. */
 .wrapperFocusRing {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
-.icon {
+/* The magnifying glass: searches, or focuses the box when it's empty.
+   Same look as the clear button, so both controls in the pill match. */
+.searchButton {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-chrome-pill);
   color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.searchButton:hover {
+  color: var(--color-text);
+}
+
+.searchButton svg {
+  width: 20px;
+  height: 20px;
 }
 
 .input {
@@ -39,9 +55,8 @@
 }
 
 .input:focus-visible {
-  /* The wrapper shows the ring (.wrapperFocusRing, keyboard focus only) —
-     the browser's own ring on the input itself would double it up, and
-     would also show on a mouse click. */
+  /* The pill shows the ring (keyboard only). The input's own ring would
+     double it up, and would also show on a mouse click. */
   outline: none;
 }
 

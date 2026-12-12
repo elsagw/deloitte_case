@@ -34,6 +34,10 @@ The assignment asks for a search bar, not for search-as-you-type, so this was my
   readers all work without custom key handling. After a search the box loses focus, so the
   phone's keyboard closes and the photos are visible.
 - **Simpler code.** No timer, and topics no longer wait 400 ms: a click searches right away.
+- **The magnifying glass searches too**, through the same code as Enter. It's a real `<button>`,
+  so screen readers find it. It isn't a submit button: with an empty box it puts the cursor in
+  the box instead of searching. Tab skips it (`tabIndex={-1}`), so the search box is the first
+  thing Tab reaches; keyboard users search with Enter anyway.
 - **The trade-off:** one extra key press, and no results while you type. Both are common;
   search-as-you-type fits better when requests are cheap.
 

@@ -61,6 +61,11 @@ export function PhotoGrid({ photos, hasNextPage, fetchNextPage, hasInteracted, q
       columnGutter={COLUMN_GUTTER}
       itemKey={(photo) => photo.id}
       overscanBy={2}
+      // masonic's defaults (tabIndex 0, role "grid") make the whole grid a Tab
+      // stop and promise arrow-key navigation we don't have. A list fits, and
+      // Tab goes straight to the photos.
+      tabIndex={-1}
+      role="list"
     />
   )
 }
