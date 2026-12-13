@@ -15,9 +15,6 @@
 
 ## With more time
 
-- Let the arrows load more photos at the end of the list.
 - Fix the Tab order in the grid, with a small patch to `masonic` or a layout of my own.
-- A focus trap in the modal.
-- End-to-end tests in a real browser (for example Playwright) for the grid and scrolling.
 - A small server for the API key (for example a Netlify Function), so the app could be published.
 - Related photos under an open photo.

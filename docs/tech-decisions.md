@@ -13,8 +13,6 @@ The demo key allows 50 requests per hour, so the app saves requests:
 - **30 photos per request**, the most the API allows.
 - **Results are cached for 5 minutes**, so going back to a search or opening a photo costs nothing.
 - **No refetch when you come back to the tab**, which TanStack Query does by default.
-- **No retry on a rate limit.** Other failures are retried once, but a used-up limit would only
-  fail again.
 - **If the next page fails**, the loaded photos stay and "Try again" fetches only that page.
 
 ## Fetching data: TanStack Query
@@ -22,8 +20,6 @@ The demo key allows 50 requests per hour, so the app saves requests:
 All Unsplash data goes through TanStack Query. It handles loading, errors, retries, caching and
 the next page: the "long running operations in the background" from the brief. A request that's
 no longer needed, like an old search when a new one starts, is cancelled.
-
-No Redux: the photos live in TanStack Query's cache, and which photo is open lives in the URL.
 
 ## Opening a photo: a modal with its own URL
 
