@@ -5,7 +5,7 @@ import styles from './SearchBar.module.css'
 interface SearchBarProps {
   value: string
   onChange: (value: string) => void
-  /** Called on Enter (or the clear button), not on every keystroke. */
+  /** Called on Enter, the magnifying glass or the clear button, not on every keystroke. */
   onSearch: (value: string) => void
 }
 

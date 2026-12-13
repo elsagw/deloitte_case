@@ -1,8 +1,8 @@
 .card {
   position: relative;
   display: block;
-  /* The native "zoom in" cursor — a magnifying glass with a "+" — is exactly
-     the affordance from docs/design.md, with no custom cursor image needed. */
+  /* The native "zoom in" cursor (a magnifying glass with a "+") says
+     "click to open", with no custom cursor image needed. */
   cursor: zoom-in;
 }
 

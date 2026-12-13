@@ -1,8 +1,6 @@
-/* Self-hosted Lato weights we actually use (see tokens.css: 400/700/900 —
-   Lato only ships 100/300/400/700/900, no 500/600). */
+/* Self-hosted Lato, only the two weights the app uses (see tokens.css). */
 @import '@fontsource/lato/400.css';
 @import '@fontsource/lato/700.css';
-@import '@fontsource/lato/900.css';
 
 @import './shared/styles/tokens.css';
 

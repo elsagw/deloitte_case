@@ -76,6 +76,9 @@ export function PhotoSearchPage() {
       {hasData && photos.length === 0 && <EmptyState query={query} />}
       {photos.length > 0 && (
         <PhotoGrid
+          // A new grid per query: masonic caches each photo's position by
+          // index, so a shorter cached list in the same grid could crash it.
+          key={query}
           photos={photos}
           // While a next page has failed, scrolling doesn't try again on its own
           // (that would quietly use up requests). "Try again" below decides.

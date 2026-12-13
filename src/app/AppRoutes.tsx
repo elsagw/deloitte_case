@@ -1,5 +1,5 @@
 import type { Location } from 'react-router-dom'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { PhotoModal } from '../features/photo-detail/components/PhotoModal/PhotoModal'
 import { PhotoSearchPage } from '../features/photo-search/PhotoSearchPage'
 
@@ -20,6 +20,8 @@ export function AppRoutes() {
       <Routes location={backgroundLocation ?? location}>
         <Route path="/" element={<PhotoSearchPage />} />
         <Route path="/photos/:photoId" element={<PhotoModal />} />
+        {/* An unknown URL goes to the start page instead of a blank page. */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       {backgroundLocation && (

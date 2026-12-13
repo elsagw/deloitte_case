@@ -23,4 +23,11 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByPlaceholderText(/search for images/i)).toBeInTheDocument()
   })
+
+  it('sends an unknown URL to the start page instead of a blank page', () => {
+    window.history.pushState(null, '', '/no-such-page')
+    render(<App />)
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByPlaceholderText(/search for images/i)).toBeInTheDocument()
+  })
 })

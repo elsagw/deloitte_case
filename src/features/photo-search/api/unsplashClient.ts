@@ -28,7 +28,7 @@ function requireAccessKey(): string {
   if (!accessKey) {
     // A setup mistake, not something to show the visitor: fail loudly.
     throw new Error(
-      'VITE_UNSPLASH_ACCESS_KEY is not set. Copy .env.example to .env and add your own key ',
+      'VITE_UNSPLASH_ACCESS_KEY is not set. Copy .env.example to .env and add your own key.',
     )
   }
   return accessKey

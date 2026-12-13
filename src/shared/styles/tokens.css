@@ -1,8 +1,6 @@
 /*
- * Design tokens — direct translation of docs/design.md.
- * Change a value here, it changes everywhere. Nothing below should ever
- * hardcode a hex color, font size, or spacing value directly — reference
- * these variables instead.
+ * Design tokens: colors, type and spacing in one place, so a change here
+ * changes everywhere. Components use these variables instead of hex values.
  */
 
 :root {
@@ -16,29 +14,24 @@
   --color-hover-overlay: rgba(0, 0, 0, 0.45);
   --color-modal-backdrop: rgba(18, 18, 18, 0.92); /* tinted from --color-text, not a new hue */
 
-  /* Typography — a single family (Lato), hierarchy comes from weight.
-     Lato ships 100/300/400/700/900 only (no 500/600) — the scale below
-     uses exactly the cuts that exist, rather than faking in-between
-     weights the browser would have to synthesize. */
+  /* Typography: one family (Lato), hierarchy comes from weight. Only cuts
+     Lato really ships, so the browser never has to fake a weight. */
   --font-family: 'Lato', system-ui, sans-serif;
 
   --font-size-sm: 14px;
   --font-size-base: 16px;
-  --font-size-lg: 20px;
   --font-size-xl: 28px;
-  --font-size-2xl: 40px;
 
   --font-weight-regular: 400; /* body, metadata, buttons/active state */
   --font-weight-bold: 700; /* headings */
 
-  /* Spacing scale — 4 / 8 / 16 / 24 / 32 / 48 / 64 */
+  /* Spacing scale: 4 / 8 / 16 / 24 / 32 / 48 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 32px;
   --space-6: 48px;
-  --space-7: 64px;
 
   /* Corners — content is always sharp, interactive chrome is always round. */
   --radius-content: 0;
@@ -52,9 +45,4 @@
   /* Focus ring — high-contrast, same in every state, accent-free. */
   --focus-ring: 2px solid var(--color-text);
   --focus-ring-offset: 2px;
-
-  /* Grid breakpoints, matching docs/design.md */
-  --breakpoint-tablet: 700px;
-  --breakpoint-desktop: 1200px;
-  --grid-gutter: var(--space-3);
 }

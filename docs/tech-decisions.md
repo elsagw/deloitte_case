@@ -38,7 +38,8 @@ No Redux: the photos live in TanStack Query's cache, and which photo is open liv
 Clicking a photo opens it on top of the grid and changes the URL to `/photos/<id>`. The link can
 be shared, Back closes the photo, and the grid stays underneath, so you don't lose your place.
 It's the "background location" pattern from React Router's own examples. A shared link or a
-reload shows just the photo, and closing goes to the start page.
+reload shows just the photo, and closing goes to the start page. An unknown URL goes to the
+start page too.
 
 ## Errors
 
