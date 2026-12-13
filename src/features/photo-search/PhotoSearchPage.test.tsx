@@ -71,9 +71,8 @@ describe('PhotoSearchPage', () => {
     expect(topic('Trending')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  // Rate limit (50 req/h): typing sends nothing, Enter sends ONE request
-  // for the whole word — however fast or slow it was typed.
-  it('searches only on Enter, with one request for the whole word', async () => {
+  // Typing alone doesn't change the photos; the search starts on Enter.
+  it('searches on Enter, not while typing', async () => {
     const user = userEvent.setup()
     const fetchMock = fakeUnsplash({ trending: [makePhoto('t1')], search: { cats: [makePhoto('c1')] } })
     renderWithProviders(<PhotoSearchPage />)

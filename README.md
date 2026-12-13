@@ -21,7 +21,7 @@ A React app for searching and browsing photos from the Unsplash API.
 ## How the brief is answered
 
 - **Start destination with a search bar and a grid.** Popular photos ("Trending") show right
-  away, so the page is never empty. Search runs on Enter. See [design](./docs/design.md#start-page-and-grid).
+  away, so the page is never empty. See [design](./docs/design.md#start-page-and-grid).
 - **What happens when you click a photo?** It opens on top of the grid with its own URL: you can
   share it, Back closes it, and arrow keys step through the results. See
   [tech decisions](./docs/tech-decisions.md#opening-a-photo-a-modal-with-its-own-url).

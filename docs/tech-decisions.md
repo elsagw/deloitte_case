@@ -11,19 +11,11 @@ it doesn't get heavier the further you scroll.
 The demo key allows 50 requests per hour, so the app saves requests:
 
 - **30 photos per request**, the most the API allows.
-- **Search on Enter**, not while typing (see below).
 - **Results are cached for 5 minutes**, so going back to a search or opening a photo costs nothing.
 - **No refetch when you come back to the tab**, which TanStack Query does by default.
 - **No retry on a rate limit.** Other failures are retried once, but a used-up limit would only
   fail again.
 - **If the next page fails**, the loaded photos stay and "Try again" fetches only that page.
-
-## Search on Enter, not while typing
-
-Search-as-you-type sends a request whenever you pause, so a slow typist searches for half-words.
-With Enter, one search is always one request. The search bar is a real `<form>`, so Enter, the
-phone keyboard's search key and screen readers work without extra code. The magnifying glass
-searches too, or puts the cursor in the box when it's empty.
 
 ## Fetching data: TanStack Query
 
@@ -61,7 +53,7 @@ faked. Unit tests cover small pieces of logic: the API client, the retry rule an
 boundary.
 
 **What gets a test:** bugs I wouldn't notice by clicking around, like the rate limit, being
-offline, the last page or searching only on Enter. To check that the tests catch bugs, I added
+offline or the last page. To check that the tests catch bugs, I added
 bugs on purpose, and each one turned at least one test red.
 
 ## CI
